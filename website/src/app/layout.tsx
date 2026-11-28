@@ -6,6 +6,7 @@ import { BackToTop } from "@/components/ui/BackToTop";
 import { ChatWidget } from "@/components/ui/ChatWidget";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://leanaiconstruction.com"),
   title: "Lean AI Construction - AI-Powered Construction Management",
   description: "Transform your construction projects with AI-powered waste detection, predictive analytics, and lean methodology tools. Reduce costs by up to 30% and improve efficiency.",
   keywords: "construction management, AI, lean construction, waste detection, predictive analytics, project management, construction software",
@@ -25,10 +26,10 @@ export const metadata: Metadata = {
     siteName: "Lean AI Construction",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-share.jpg",
         width: 1200,
         height: 630,
-        alt: "Lean AI Construction Platform",
+        alt: "Lean AI Construction — AI waste detection and lean project analytics",
       },
     ],
     locale: "en_US",
@@ -38,7 +39,11 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Lean AI Construction - AI-Powered Construction Management",
     description: "Transform your construction projects with AI-powered waste detection, predictive analytics, and lean methodology tools.",
-    images: ["/og-image.png"],
+    images: ["/og-share.jpg"],
+  },
+  other: {
+    "og:image:secure_url": "https://leanaiconstruction.com/og-share.jpg",
+    "og:image:type": "image/jpeg",
   },
   robots: {
     index: true,
