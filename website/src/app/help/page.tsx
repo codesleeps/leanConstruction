@@ -52,7 +52,7 @@ export default function HelpPage() {
                             </details>
                             <details className="bg-white p-4 rounded-lg">
                                 <summary className="font-semibold cursor-pointer">What integrations are supported?</summary>
-                                <p className="mt-2 text-gray-600">We integrate with Procore, Autodesk, Primavera P6, and many more construction tools.</p>
+                                <p className="mt-2 text-gray-600">None are live yet. We're building a Procore connector first; in the meantime data comes in via CSV import and our REST API.</p>
                             </details>
                             <details className="bg-white p-4 rounded-lg">
                                 <summary className="font-semibold cursor-pointer">Is my data secure?</summary>

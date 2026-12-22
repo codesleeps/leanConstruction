@@ -211,8 +211,8 @@ const Signup = () => {
                   <span className="text-purple-600 font-bold text-sm">🔗</span>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-gray-900">Procore Integration</h4>
-                  <p className="text-sm text-gray-600">Seamlessly sync with Procore for unified project management</p>
+                  <h4 className="font-semibold text-gray-900">REST API</h4>
+                  <p className="text-sm text-gray-600">Connect your existing systems via API or CSV import — Procore connector planned</p>
                 </div>
               </div>
               <div className="flex items-start">
