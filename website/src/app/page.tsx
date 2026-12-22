@@ -13,130 +13,62 @@ import {
   Clock,
   DollarSign,
   Leaf,
-  Star
 } from "lucide-react";
 
 const features = [
   {
-    name: "AI-Powered Waste Detection",
-    description: "Computer vision technology identifies waste in real-time, helping you reduce material costs by up to 30%.",
-    icon: Camera,
-    color: "bg-blue-500",
-  },
-  {
-    name: "Predictive Analytics",
-    description: "Machine learning models forecast project delays, budget overruns, and resource needs before they happen.",
+    name: "Cost Overrun Model",
+    description: "Tracks original budget, current cost range and spend to date, and attributes the gap across the eight lean waste categories.",
     icon: Brain,
     color: "bg-purple-500",
   },
   {
-    name: "Real-Time Dashboards",
-    description: "Monitor all your projects from a single dashboard with live updates and customizable KPIs.",
-    icon: BarChart3,
-    color: "bg-green-500",
+    name: "Programme Timeline",
+    description: "A dated record of milestones and reviews with status, so slippage is visible against the original schedule.",
+    icon: Clock,
+    color: "bg-blue-500",
   },
   {
-    name: "Site Progress Monitoring",
-    description: "Computer vision tracks construction progress automatically, providing accurate status updates and milestone tracking.",
-    icon: TrendingUp,
-    color: "bg-indigo-500",
-  },
-  {
-    name: "Safety Compliance Detection",
-    description: "AI-powered safety monitoring detects compliance violations and safety hazards in real-time to prevent accidents.",
-    icon: Shield,
-    color: "bg-red-500",
-  },
-  {
-    name: "Equipment Tracking",
-    description: "Computer vision automatically tracks equipment location, usage, and maintenance needs across your job sites.",
-    icon: Zap,
-    color: "bg-orange-500",
-  },
-  {
-    name: "5S Assessment",
-    description: "AI-driven 5S methodology evaluation ensures workplace organization and standardization across all projects.",
+    name: "Task Register",
+    description: "Open tasks with owner, priority, status and estimated versus actual hours, so effort can be compared with plan.",
     icon: CheckCircle,
     color: "bg-teal-500",
   },
   {
-    name: "Lean Methodology Tools",
-    description: "Built-in 5S, Kanban, and value stream mapping tools to optimize your construction workflows.",
-    icon: Users,
-    color: "bg-yellow-500",
+    name: "Waste Logs",
+    description: "Site-level waste entries classified by lean waste type, rolled up into cost totals per category.",
+    icon: Leaf,
+    color: "bg-green-500",
   },
   {
-    name: "Team Collaboration",
-    description: "Keep your entire team aligned with shared workspaces, task management, and real-time communication.",
-    icon: Users,
-    color: "bg-pink-500",
+    name: "Project Dashboard",
+    description: "One live view of budget, programme, tasks and waste, plus the health of every analysis module.",
+    icon: BarChart3,
+    color: "bg-indigo-500",
+  },
+  {
+    name: "AI Project Assistant",
+    description: "Ask questions in plain language and get answers grounded in the project's stored cost, programme and task data.",
+    icon: Zap,
+    color: "bg-orange-500",
   },
 ];
 
 const stats = [
-  { value: "30%", label: "Cost Reduction", icon: DollarSign },
-  { value: "45%", label: "Less Waste", icon: Leaf },
-  { value: "2x", label: "Faster Delivery", icon: Clock },
-  { value: "98%", label: "Client Satisfaction", icon: TrendingUp },
+  { value: "£36.0bn", label: "Original 2012 budget", icon: DollarSign },
+  { value: "£87.7–102.7bn", label: "Current cost estimate", icon: TrendingUp },
+  { value: "£44.2bn", label: "Spent to date", icon: Leaf },
+  { value: "37.1%", label: "Cost attributed to waste", icon: Clock },
 ];
 
-const testimonials = [
-  {
-    content: "Lean AI Construction transformed how we manage our projects. We've seen a 35% reduction in material waste and our project timelines have improved dramatically.",
-    author: "Sarah Johnson",
-    role: "Project Director",
-    company: "BuildRight Construction",
-    rating: 5,
-  },
-  {
-    content: "The predictive analytics feature alone has saved us millions. We can now anticipate issues before they become costly problems.",
-    author: "Michael Chen",
-    role: "CEO",
-    company: "Pacific Builders",
-    rating: 5,
-  },
-  {
-    content: "Finally, a construction management platform that understands lean principles. The waste detection AI is incredibly accurate.",
-    author: "Emma Williams",
-    role: "Operations Manager",
-    company: "GreenBuild Solutions",
-    rating: 5,
-  },
+const dataSources = [
+  "NAO HS2 progress reports",
+  "Stewart Review (June 2025)",
+  "Lovegrove Review (May 2026)",
+  "DfT statements",
 ];
 
-const trustedBy = [
-  {
-    name: "Aecom",
-    logo: "/trustedByLeadingCompanies/Aecom-logo.webp",
-    alt: "Aecom Logo"
-  },
-  {
-    name: "BlackRidge",
-    logo: "/trustedByLeadingCompanies/BLACKRIDGE+1-528w.webp",
-    alt: "BlackRidge Logo"
-  },
-  {
-    name: "Hensel Phelps",
-    logo: "/trustedByLeadingCompanies/Hensel_Phelps_200_200.webp",
-    alt: "Hensel Phelps Logo"
-  },
-  {
-    name: "Kier Construction",
-    logo: "/trustedByLeadingCompanies/IC-Case-Study-Featured-Image-Kier-Construction-Logo-IC-700x299.webp",
-    alt: "Kier Construction Logo"
-  },
 
-  {
-    name: "Network Rail",
-    logo: "/trustedByLeadingCompanies/network-rail-logo-png_seeklogo-323728.webp",
-    alt: "Network Rail Logo"
-  },
-  {
-    name: "Construction Partner",
-    logo: "/trustedByLeadingCompanies/logo.webp",
-    alt: "Construction Partner Logo"
-  },
-];
 
 export default function HomePage() {
   return (
@@ -162,7 +94,7 @@ export default function HomePage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                 </span>
-                Now with GPT-4 Integration
+                Now with AI project assistant
               </div>
 
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-white leading-tight">
@@ -174,14 +106,14 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-6 text-lg md:text-xl text-white/80 max-w-2xl">
-                Transform your construction projects with intelligent waste detection,
-                predictive analytics, and lean methodology tools. Reduce costs by up to 30%
-                while building faster and more sustainably.
+                A lean construction analytics platform: cost overrun modelling, programme
+                tracking, waste logging and an AI assistant that answers from your project data —
+                built on the published HS2 London–Birmingham Phase 1 record.
               </p>
 
               <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <Link href="/signup" className="btn-primary text-lg px-8 py-4">
-                  Start Free Trial
+                  Create free account
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
                 <Link href="/features" className="btn-secondary text-lg px-8 py-4 bg-white/10 border-white/30 text-white hover:bg-white/20">
@@ -198,15 +130,9 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="mt-10 flex items-center gap-6 justify-center lg:justify-start">
-                <div className="flex -space-x-3">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-200 to-gray-300 border-2 border-white" />
-                  ))}
-                </div>
-                <div className="text-white/80 text-sm">
-                  <span className="font-semibold text-white">500+</span> construction teams trust us
-                </div>
+              <div className="mt-10 flex items-center gap-3 justify-center lg:justify-start text-white/80 text-sm">
+                <CheckCircle className="h-5 w-5 text-green-400" />
+                <span>Dashboard, task register and AI assistant included on the free account</span>
               </div>
             </div>
 
@@ -224,34 +150,22 @@ export default function HomePage() {
                       </div>
                       <div className="text-white/60 text-xs">Lean AI Construction Dashboard</div>
                     </div>
-                    {/* Mock Charts */}
+                    {/* Project snapshot */}
                     <div className="grid grid-cols-3 gap-3">
                       <div className="bg-white/5 rounded-lg p-3">
-                        <div className="text-green-400 text-xs mb-1">Waste Reduced</div>
-                        <div className="text-white text-lg font-bold">-32%</div>
-                        <div className="mt-2 h-8 flex items-end gap-1">
-                          {[40, 60, 45, 80, 65, 90, 75].map((h, i) => (
-                            <div key={i} className="flex-1 bg-green-500/50 rounded-t" style={{ height: `${h}%` }} />
-                          ))}
-                        </div>
+                        <div className="text-green-400 text-xs mb-1">Original budget</div>
+                        <div className="text-white text-lg font-bold">£36.0bn</div>
+                        <div className="mt-2 text-white/50 text-[10px]">HS2 Phase 1, 2012</div>
                       </div>
                       <div className="bg-white/5 rounded-lg p-3">
-                        <div className="text-blue-400 text-xs mb-1">On Schedule</div>
-                        <div className="text-white text-lg font-bold">94%</div>
-                        <div className="mt-2 h-8 flex items-end gap-1">
-                          {[70, 75, 80, 85, 88, 92, 94].map((h, i) => (
-                            <div key={i} className="flex-1 bg-blue-500/50 rounded-t" style={{ height: `${h}%` }} />
-                          ))}
-                        </div>
+                        <div className="text-blue-400 text-xs mb-1">Spent to date</div>
+                        <div className="text-white text-lg font-bold">£44.2bn</div>
+                        <div className="mt-2 text-white/50 text-[10px]">Published figures</div>
                       </div>
                       <div className="bg-white/5 rounded-lg p-3">
-                        <div className="text-purple-400 text-xs mb-1">Cost Savings</div>
-                        <div className="text-white text-lg font-bold">$2.4M</div>
-                        <div className="mt-2 h-8 flex items-end gap-1">
-                          {[30, 45, 55, 60, 70, 85, 95].map((h, i) => (
-                            <div key={i} className="flex-1 bg-purple-500/50 rounded-t" style={{ height: `${h}%` }} />
-                          ))}
-                        </div>
+                        <div className="text-purple-400 text-xs mb-1">Current estimate</div>
+                        <div className="text-white text-lg font-bold">£87.7bn+</div>
+                        <div className="mt-2 text-white/50 text-[10px]">Upper case £102.7bn</div>
                       </div>
                     </div>
                   </div>
@@ -263,8 +177,8 @@ export default function HomePage() {
                   <CheckCircle className="w-6 h-6 text-green-600" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-gray-900">AI Analysis Complete</div>
-                  <div className="text-xs text-gray-500">3 optimization opportunities found</div>
+                  <div className="text-sm font-semibold text-gray-900">Project data loaded</div>
+                  <div className="text-xs text-gray-500">Budget, programme, tasks and waste</div>
                 </div>
               </div>
             </div>
@@ -279,27 +193,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Trusted By Section */}
+      {/* Evidence Base Section */}
       <section className="py-12 bg-gray-50">
         <div className="container-custom">
-          <p className="text-center text-sm font-medium text-gray-500 mb-8">
-            TRUSTED BY LEADING CONSTRUCTION COMPANIES
+          <p className="text-center text-sm font-medium text-gray-500 mb-6">
+            BUILT ON THE PUBLISHED HS2 LONDON–BIRMINGHAM PHASE 1 RECORD
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 md:gap-12 items-center justify-items-center">
-            {trustedBy.map((company) => (
-              <div
-                key={company.name}
-                className={`relative h-32 w-full transition-all duration-300 ease-in-out hover:scale-110 ${company.name === "Kier Construction" ? "max-w-[280px]" : "max-w-[220px]"
-                  }`}
+          <div className="flex flex-wrap justify-center gap-3">
+            {dataSources.map((source) => (
+              <span
+                key={source}
+                className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm text-gray-700"
               >
-                <Image
-                  src={company.logo}
-                  alt={company.alt}
-                  fill
-                  className="object-contain"
-                  sizes="(max-width: 768px) 180px, 280px"
-                />
-              </div>
+                {source}
+              </span>
             ))}
           </div>
         </div>
@@ -363,64 +270,47 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Integrations Section */}
+      {/* Method Section */}
       <section className="py-20 bg-white overflow-hidden">
         <div className="container-custom">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl md:text-4xl font-heading font-bold text-gray-900">
-              Seamlessly integrates with your{" "}
-              <span className="gradient-text">favorite tools</span>
+              Every figure is{" "}
+              <span className="gradient-text">traceable</span>
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Connect Lean AI Construction with the software you already use to centralize your project data
-              and unlock powerful insights.
+              Cost, schedule and waste values are stored per project. The assistant answers from
+              those records and names the numbers it used, so nothing is invented.
             </p>
           </div>
 
-          <div className="relative">
-            {/* Logo Marquee Animation - First Row */}
-            <div className="flex gap-12 overflow-hidden py-4">
-              <div className="flex gap-12 animate-scroll">
-                {[
-                  { name: "Procore", src: "/integrated_tools_logo/procore.webp" },
-                  { name: "Autodesk", src: "/integrated_tools_logo/autodesk.webp" },
-                  { name: "Bluebeam", src: "/integrated_tools_logo/Bluebeam.webp" },
-                  { name: "Primavera P6", src: "/integrated_tools_logo/Primavera-P6.webp" },
-                  { name: "Microsoft Project", src: "/integrated_tools_logo/microsoft-project.webp" },
-                  { name: "PlanGrid", src: "/integrated_tools_logo/plangrid-logo.webp" },
-                  { name: "Sage", src: "/integrated_tools_logo/sage.webp" },
-                  { name: "Quickbooks", src: "/integrated_tools_logo/intuit-quickbooks.webp" },
-                  // Duplicate for continuous scroll effect
-                  { name: "Procore", src: "/integrated_tools_logo/procore.webp" },
-                  { name: "Autodesk", src: "/integrated_tools_logo/autodesk.webp" },
-                  { name: "Bluebeam", src: "/integrated_tools_logo/Bluebeam.webp" },
-                  { name: "Primavera P6", src: "/integrated_tools_logo/Primavera-P6.webp" },
-                  { name: "Microsoft Project", src: "/integrated_tools_logo/microsoft-project.webp" },
-                  { name: "PlanGrid", src: "/integrated_tools_logo/plangrid-logo.webp" },
-                  { name: "Sage", src: "/integrated_tools_logo/sage.webp" },
-                  { name: "Quickbooks", src: "/integrated_tools_logo/intuit-quickbooks.webp" },
-                ].map((tool, index) => (
-                  <div
-                    key={`${tool.name}-${index}`}
-                    className="flex-shrink-0 w-64 h-32 bg-gray-50 rounded-xl border border-gray-200 shadow-sm flex items-center justify-center p-4 hover:shadow-md transition-all duration-300"
-                  >
-                    <img
-                      src={tool.src}
-                      alt={`${tool.name} logo`}
-                      className="object-contain"
-                      style={{ width: '100%', height: '100%', maxWidth: '200px', maxHeight: '80px' }}
-                      loading="eager"
-                    />
-                  </div>
-                ))}
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                title: "Eight lean waste categories",
+                body: "Entries are classified as defects, overproduction, waiting, non-utilised talent, transportation, inventory, motion or excess processing, with cost rolled up per category.",
+              },
+              {
+                title: "Budget, spent, estimate",
+                body: "Original budget, spend to date and a current cost range are held separately, so overrun is shown as a band against the original baseline rather than a single opinion.",
+              },
+              {
+                title: "Source-noted assistant",
+                body: "The AI assistant is grounded in the project's stored overrun, timeline, task and waste records, and is instructed to say when the data does not answer the question.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="card">
+                <h3 className="text-lg font-heading font-semibold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-gray-600 text-sm">{item.body}</p>
               </div>
-            </div>
+            ))}
+          </div>
 
-            <div className="text-center mt-12">
-              <p className="text-sm font-medium text-gray-500">
-                + 50 more integrations available via API
-              </p>
-            </div>
+          <div className="text-center mt-12">
+            <p className="text-sm text-gray-500">
+              The current dataset is HS2 London–Birmingham Phase 1, compiled from published NAO,
+              DfT and review-body figures. Additional projects are stored in the same structure.
+            </p>
           </div>
         </div>
       </section>
@@ -467,47 +357,6 @@ export default function HomePage() {
                 <p className="text-gray-600">
                   {item.description}
                 </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section >
-
-      {/* Testimonials Section */}
-      < section className="section-padding bg-gray-900" >
-        <div className="container-custom">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-white">
-              Loved by construction{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-green-300">
-                professionals
-              </span>
-            </h2>
-            <p className="mt-4 text-lg text-gray-400">
-              See what our customers have to say about transforming their projects with Lean AI Construction.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <div key={index} className="bg-gray-800 rounded-2xl p-8">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                  ))}
-                </div>
-                <p className="text-gray-300 mb-6">
-                  "{testimonial.content}"
-                </p>
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-secondary-400" />
-                  <div>
-                    <div className="font-semibold text-white">{testimonial.author}</div>
-                    <div className="text-sm text-gray-400">
-                      {testimonial.role}, {testimonial.company}
-                    </div>
-                  </div>
-                </div>
               </div>
             ))}
           </div>

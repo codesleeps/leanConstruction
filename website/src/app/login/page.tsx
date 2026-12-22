@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, Building2, Loader, Eye, EyeOff, Lock, Mail } from 'lucide-react';
@@ -13,7 +13,19 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [notice, setNotice] = useState('');
   const router = useRouter();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('registered')) {
+      setNotice('Account created. Sign in to continue.');
+    }
+    const email = params.get('email');
+    if (email) {
+      setFormData((prev) => (prev.email ? prev : { ...prev, email }));
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -46,24 +58,9 @@ const Login = () => {
 
       // Store token in localStorage (in production, consider httpOnly cookies)
       localStorage.setItem('access_token', data.access_token);
+      localStorage.setItem('token', data.access_token);
       localStorage.setItem('user_data', JSON.stringify(data.user));
 
-      // Redirect to dashboard
-      const handleDemoLogin = () => {
-        // Check for demo credentials in localStorage
-        const demoCredentials = localStorage.getItem('demo_credentials');
-        if (demoCredentials) {
-          try {
-            const credentials = JSON.parse(demoCredentials);
-            setFormData({
-              email: credentials.email,
-              password: credentials.password
-            });
-          } catch (err) {
-            console.error('Error parsing demo credentials:', err);
-          }
-        }
-      };
       router.push('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -93,6 +90,11 @@ const Login = () => {
 
         {/* Login Form */}
         <form className="bg-white rounded-xl shadow-lg p-8 space-y-6" onSubmit={handleSubmit}>
+          {notice && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <p className="text-green-700 text-sm">{notice}</p>
+            </div>
+          )}
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
               <p className="text-red-700 text-sm">{error}</p>

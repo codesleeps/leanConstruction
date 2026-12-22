@@ -21,7 +21,7 @@ export function ChatWidget() {
   const [connectionError, setConnectionError] = useState("");
 
   useEffect(() => {
-    const t = localStorage.getItem("token");
+    const t = localStorage.getItem("access_token") || localStorage.getItem("token");
     setToken(t ?? "");
     if (t && isOpen) {
       fetch(`${API_URL}/api/v1/chat/conversations`, {

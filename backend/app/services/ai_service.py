@@ -15,6 +15,19 @@ GEMINI_API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY", "")
 GEMINI_BASE_URL = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-pro")
 
+# Fallback text provider: any OpenAI-compatible endpoint (OpenRouter, DeepSeek,
+# vLLM...). Used when no real Google API key is configured or the Gemini call
+# fails, so the assistant never silently degrades to canned answers in prod.
+# Preferred env names are LLM_*; legacy OPENROUTER_* names still work.
+OPENROUTER_API_KEY = os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_BASE_URL = os.getenv("LLM_BASE_URL") or os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+OPENROUTER_MODEL = os.getenv("LLM_MODEL") or os.getenv("OPENROUTER_MODEL", "google/gemini-3.6-flash")
+
+
+def _is_placeholder(key: str) -> bool:
+    k = (key or "").strip().lower()
+    return not k or "your-" in k or k.endswith("-here") or "placeholder" in k
+
 
 class AIService:
     """AI service powered by Google Gemini API for lean construction."""
@@ -82,6 +95,44 @@ Provide practical, actionable advice tailored to the user's specific constructio
 Keep responses concise but informative. When appropriate, suggest specific tools, methodologies, or next steps.
 If the user asks about topics outside construction, politely redirect them to construction-related assistance."""
 
+    async def _call_openrouter(
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        temperature: float = 0.7,
+        max_output_tokens: int = 1024,
+    ) -> Optional[str]:
+        """OpenAI-compatible fallback call via OpenRouter."""
+        if _is_placeholder(OPENROUTER_API_KEY):
+            return None
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+        try:
+            response = await self.http_client.post(
+                f"{OPENROUTER_BASE_URL}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": OPENROUTER_MODEL,
+                    "messages": messages,
+                    "temperature": temperature,
+                    "max_tokens": max_output_tokens,
+                },
+            )
+            response.raise_for_status()
+            data = response.json()
+            choices = data.get("choices") or []
+            if choices:
+                return (choices[0].get("message", {}).get("content") or "").strip() or None
+            return None
+        except Exception as e:
+            print(f"OpenRouter API error: {e}")
+            return None
+
     async def _call_gemini(
         self,
         prompt: str,
@@ -89,9 +140,11 @@ If the user asks about topics outside construction, politely redirect them to co
         temperature: float = 0.7,
         max_output_tokens: int = 1024,
     ) -> Optional[str]:
-        """Call Gemini API with a text prompt."""
-        if not self.api_key:
-            return None
+        """Call Gemini API with a text prompt, falling back to OpenRouter."""
+        if _is_placeholder(self.api_key):
+            return await self._call_openrouter(
+                prompt, system_prompt, temperature, max_output_tokens
+            )
 
         url = f"{self.base_url}/models/{self.model}:generateContent?key={self.api_key}"
 
@@ -124,8 +177,10 @@ If the user asks about topics outside construction, politely redirect them to co
 
             return None
         except Exception as e:
-            print(f"Gemini API error: {e}")
-            return None
+            print(f"Gemini API error: {e} — falling back to OpenRouter")
+            return await self._call_openrouter(
+                prompt, system_prompt, temperature, max_output_tokens
+            )
 
     async def _call_gemini_vision(
         self,

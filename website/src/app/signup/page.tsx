@@ -41,17 +41,35 @@ const Signup = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          email: formData.email.trim(),
+          password: formData.password,
+          full_name: formData.fullName.trim(),
+          company: formData.company.trim(),
+          role: formData.role,
+          company_size: formData.companySize,
+          construction_type: formData.constructionType,
+          phone_number: formData.phoneNumber.trim() || null,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || 'Registration failed');
+        let msg = 'Registration failed';
+        if (typeof data?.detail === 'string') {
+          msg = data.detail;
+        } else if (Array.isArray(data?.detail) && data.detail.length) {
+          msg = data.detail.map((d: { loc?: string[]; msg?: string }) =>
+            `${(d.loc || []).slice(-1)[0] || 'field'}: ${d.msg || 'invalid'}`
+          ).join('; ');
+        }
+        throw new Error(msg);
       }
 
-      // Redirect to verification page
-      router.push('/verify-email?email=' + encodeURIComponent(formData.email));
+      // No outbound mail is configured yet, so accounts are usable immediately (login does not
+      // require a verified address). Send the user straight to sign-in instead of an inbox.
+      router.push('/login?registered=1&email=' + encodeURIComponent(formData.email));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {

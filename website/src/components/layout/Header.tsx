@@ -19,7 +19,7 @@ export function Header() {
 
   useEffect(() => {
     // Check login status
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('access_token') || localStorage.getItem('token');
     setIsLoggedIn(!!token);
 
     const handleScroll = () => {

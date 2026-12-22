@@ -361,26 +361,70 @@ frontend_build_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirnam
 if os.path.isdir(frontend_build_dir):
     app.mount("/dashboard", StaticFiles(directory=frontend_build_dir, html=True), name="frontend")
 
-# Proxy root path to Next.js website (port 3001)
+# Health endpoint — real dependency probe (DB), served by FastAPI itself
+import time as _time
+from sqlalchemy import text as _sql_text
+from fastapi.responses import JSONResponse
+
+_START_TS = _time.time()
+
+
+@app.get("/health", tags=["health"])
+async def health():
+    """Liveness/readiness probe: verifies DB connectivity."""
+    db_ok = False
+    try:
+        db = SessionLocal()
+        try:
+            db.execute(_sql_text("SELECT 1"))
+            db_ok = True
+        finally:
+            db.close()
+    except Exception:
+        db_ok = False
+    payload = {
+        "status": "healthy" if db_ok else "degraded",
+        "service": "lean-construction-backend",
+        "version": app.version,
+        "environment": os.getenv("ENVIRONMENT", "production"),
+        "database": "ok" if db_ok else "unavailable",
+        "uptime_seconds": round(_time.time() - _START_TS),
+    }
+    return JSONResponse(payload, status_code=200 if db_ok else 503)
+
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    return await health()
+
+
+# Proxy root path to the Next.js website container
 from fastapi.responses import Response
 import httpx
 
-NEXTJS_URL = "http://localhost:3001"
+NEXTJS_URL = os.getenv("WEBSITE_INTERNAL_URL", "http://website:3001").rstrip("/")
+
+FASTAPI_PREFIXES = ("/api/", "/dashboard", "/docs", "/redoc", "/openapi.json", "/health",
+                    "/token", "/auth/", "/users/", "/projects/", "/integrations/")
+
 
 @app.middleware("http")
 async def proxy_website(request, call_next):
     path = request.url.path
-    # Let these paths through to FastAPI
-    fastapi_prefixes = ("/api/", "/dashboard", "/docs", "/redoc", "/openapi.json",
-                        "/token", "/auth/", "/users/", "/projects/", "/integrations/")
-    if path.startswith(fastapi_prefixes):
+    # Let API + docs + health paths through to FastAPI
+    if path.startswith(FASTAPI_PREFIXES):
         return await call_next(request)
-    # Everything else -> Next.js (preserve query string from request.url)
-    async with httpx.AsyncClient() as client:
-        try:
-            # Replace scheme+host+port with Next.js URL, preserve path+query
-            next_url = str(request.url).replace(str(request.base_url), NEXTJS_URL + "/")
-            resp = await client.get(next_url)
-            return Response(content=resp.content, status_code=resp.status_code, media_type=resp.headers.get("content-type", "text/html"))
-        except httpx.ConnectError:
-            return Response(content="Website is starting up...", status_code=503)
+    # Everything else -> Next.js, forwarding method, headers and body
+    upstream = NEXTJS_URL + path
+    if request.url.query:
+        upstream += "?" + request.url.query
+    fwd_headers = {k: v for k, v in request.headers.items()
+                   if k.lower() not in ("host", "content-length", "connection")}
+    try:
+        body = await request.body()
+        async with httpx.AsyncClient(timeout=30.0, follow_redirects=False) as client:
+            resp = await client.request(request.method, upstream, headers=fwd_headers, content=body)
+        return Response(content=resp.content, status_code=resp.status_code,
+                        media_type=resp.headers.get("content-type", "text/html"))
+    except httpx.HTTPError:
+        return Response(content="Website is starting up...", status_code=503)

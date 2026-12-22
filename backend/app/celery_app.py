@@ -6,7 +6,10 @@ import os
 celery_app = Celery(
     "lean_construction",
     broker=os.getenv("CELERY_BROKER_URL", "redis://redis:6379/0"),
-    backend=os.getenv("CELERY_RESULT_BACKEND", "redis://redis:6379/0")
+    backend=os.getenv("CELERY_RESULT_BACKEND", "redis://redis:6379/0"),
+    # Explicit task modules — autodiscover_tasks(['app.tasks']) looks for
+    # app.tasks.tasks, which does not exist, so tasks never registered.
+    include=["app.tasks.data_ingestion", "app.tasks.analytics"],
 )
 
 # Celery configuration
