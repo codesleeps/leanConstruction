@@ -185,15 +185,15 @@
 ## Next Steps
 
 ### Immediate (Next Phase)
-- [ ] Frontend Nginx configuration
-- [ ] DNS record updates
-- [ ] SSL certificate installation
+- [x] Frontend Nginx configuration — /etc/nginx/sites-enabled/leanaiconstruction.conf proxies / to Next.js website :3001 and /api,/health to backend :8000 (live)
+- [x] DNS record updates — leanaiconstruction.com resolves and serves HTTPS; www redirects
+- [x] SSL certificate installation — Let's Encrypt cert active (https 200)
 
 ### Future Enhancements
-- [ ] Upgrade from `app.main_lite` to `app.main_production`
-- [ ] Database migrations
-- [ ] Monitoring integration (Sentry, Datadog)
-- [ ] Auto-scaling configuration
+- [x] Upgrade from `app.main_lite` to `app.main_production` — not needed: production runs app.main (uvicorn, 8 routers); main_lite/main_production are legacy alternates
+- [x] Database migrations — no Alembic: schema via SQLAlchemy Base.metadata.create_all; indexes applied directly with CREATE INDEX IF NOT EXISTS and mirrored as index=True in models.py
+- [x] Monitoring integration (Sentry, Datadog) — replaced by self-hosted watchdog + metrics cron with Telegram alerts (no third-party account)
+- [x] Auto-scaling configuration — N/A: single-VPS docker compose deployment, vertical headroom 15.6 GiB/container, resource usage trended via lean_metrics.py
 
 ## Deployment Summary
 

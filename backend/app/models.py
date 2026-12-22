@@ -55,7 +55,7 @@ class Task(Base):
     __tablename__ = "tasks"
 
     id = Column(Integer, primary_key=True, index=True)
-    project_id = Column(Integer, ForeignKey("projects.id"))
+    project_id = Column(Integer, ForeignKey("projects.id"), index=True)
     name = Column(String)
     description = Column(Text)
     status = Column(String, default="pending")  # 'pending', 'in_progress', 'completed'
@@ -72,7 +72,7 @@ class WasteLog(Base):
     __tablename__ = "waste_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    project_id = Column(Integer, ForeignKey("projects.id"))
+    project_id = Column(Integer, ForeignKey("projects.id"), index=True)
     waste_type = Column(String)  # e.g., 'defects', 'waiting', 'transportation'
     description = Column(Text)
     impact_cost = Column(Float)
@@ -141,7 +141,7 @@ class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
     id = Column(Integer, primary_key=True, index=True)
-    conversation_id = Column(Integer, ForeignKey("chat_conversations.id"))
+    conversation_id = Column(Integer, ForeignKey("chat_conversations.id"), index=True)
     role = Column(String)  # 'user' or 'bot'
     content = Column(Text)
     timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
@@ -162,3 +162,28 @@ class MLUsageLog(Base):
     error_message = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+
+class UserFeedback(Base):
+    """Product feedback captured from the website/dashboard widget."""
+    __tablename__ = "user_feedback"
+
+    id = Column(Integer, primary_key=True, index=True)
+    rating = Column(Integer, nullable=True)  # 1 = thumbs up, -1 = thumbs down
+    comment = Column(Text, nullable=True)
+    page = Column(String, nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    user_email = Column(String, nullable=True)
+    user_agent = Column(String, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class PageView(Base):
+    """Lightweight, cookie-free page view counter for the public site."""
+    __tablename__ = "page_views"
+
+    id = Column(Integer, primary_key=True, index=True)
+    path = Column(String(255), nullable=False)
+    referrer = Column(String(255), nullable=True)
+    user_agent = Column(String(255), nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)

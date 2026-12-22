@@ -3,7 +3,8 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
-import { ChatWidget } from "@/components/ui/ChatWidget";
+import { LazyWidgets } from "@/components/ui/LazyWidgets";
+import { PageviewTracker } from "@/components/ui/PageviewTracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://leanaiconstruction.com"),
@@ -72,7 +73,8 @@ export default function RootLayout({
         </main>
         <Footer />
         <BackToTop />
-        <ChatWidget />
+        <LazyWidgets />
+        <PageviewTracker />
       </body>
     </html>
   );

@@ -70,6 +70,14 @@ app.include_router(payments_router)
 from .api.chat import router as chat_router
 app.include_router(chat_router, prefix="/api/v1")
 
+# Include feedback API routes
+from .api.feedback import router as feedback_router
+app.include_router(feedback_router, prefix="/api/v1")
+
+# Include analytics API routes
+from .api.analytics import router as analytics_router
+app.include_router(analytics_router, prefix="/api/v1")
+
 # Dependency to get DB session
 def get_db():
     db = SessionLocal()

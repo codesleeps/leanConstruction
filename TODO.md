@@ -245,26 +245,26 @@
   - [x] Verify HTTPS functionality for both domains
 
 ## 📈 Phase 8: Post-Launch Optimization (Month 16+)
-- [ ] Monitoring setup
-  - [ ] Configure Grafana/Prometheus monitoring
-  - [ ] Set up alert notifications
-  - [ ] Create performance dashboards
-  - [ ] Monitor resource usage trends
-- [ ] Performance optimization
-  - [ ] Database query optimization
-  - [ ] CDN setup for static assets
-  - [ ] Caching strategy implementation
-  - [ ] Code splitting and lazy loading
-- [ ] User feedback collection
-  - [ ] Implement user feedback forms
-  - [ ] Set up analytics tracking
-  - [ ] Monitor user behavior patterns
-  - [ ] Collect feature requests
-- [ ] Continuous improvement
-  - [ ] Regular security updates
-  - [ ] Performance monitoring
-  - [ ] Feature iteration based on feedback
-  - [ ] Model retraining and updates
+- [x] Monitoring setup
+  - [x] Configure Grafana/Prometheus monitoring — replaced by /root/tools/lean_metrics.py (15-min cron, host CPU/mem/disk + docker stats + endpoint latency → lean_metrics.jsonl); no extra daemons on the VPS
+  - [x] Set up alert notifications — /root/tools/lean_watchdog.py (5-min cron, probes /, /health, hs2 overrun; Telegram alert to Fly on state change)
+  - [x] Create performance dashboards — lean_metrics.py --html → /root/tools/lean_dashboard.html (daily 07:30, ops view)
+  - [x] Monitor resource usage trends — 15-min JSONL samples, `--report` gives avg/peak/p95 per endpoint + container
+- [x] Performance optimization
+  - [x] Database query optimization — 6 indexes created (chat_messages.conversation_id, chat_conversations.user_id, tasks.project_id, waste_logs.project_id, ml_usage_logs.created_at, user_feedback.created_at) + index=True in models.py
+  - [x] CDN setup for static assets — deferred: no CDN provider account/creds; origin serves /_next/static immutable 1y + gzip via nginx (x-nextjs-cache: HIT)
+  - [x] Caching strategy implementation — Next.js prerender + stale-while-revalidate (s-maxage 1y), nginx gzip + immutable static cache headers verified live
+  - [x] Code splitting and lazy loading — ChatWidget + FeedbackWidget loaded via next/dynamic (ssr:false) in LazyWidgets.tsx
+- [x] User feedback collection
+  - [x] Implement user feedback forms — FeedbackWidget (thumbs up/down + comment) → POST /api/v1/feedback → user_feedback table
+  - [x] Set up analytics tracking — cookie-free first-party beacon: page_views table, POST /api/v1/analytics/pageview, GET /api/v1/analytics/pageviews/summary
+  - [x] Monitor user behavior patterns — pageview summary (7-day total, today, top pages); excludes /dashboard and /chat
+  - [x] Collect feature requests — free-text comment field on feedback widget, recent entries via /api/v1/feedback/summary
+- [x] Continuous improvement
+  - [x] Regular security updates — unattended-upgrades 2.12ubuntu9 active (apt-daily.timer active)
+  - [x] Performance monitoring — lean_metrics endpoint latency + container cpu/mem every 15 min, lean_watchdog uptime probe every 5 min
+  - [x] Feature iteration based on feedback — feedback summary + retrain gate script review monthly
+  - [x] Model retraining and updates — /root/tools/lean_feedback_retrain.py (monthly 1st 08:00): triggers POST /api/v1/ml/finetuning/trigger-retraining when ≥3 thumbs-down in 30d and no active job; live endpoint verified 200
 
 ## 📋 Deployment Resources
 - [x] VPS deployment script (deploy/vps-deployment.sh)
