@@ -72,7 +72,7 @@ const DemoPage = () => {
       color: 'purple',
       features: [
         'AI-powered predictions',
-        'Custom integrations via API',
+        'Custom integrations',
         'White-label options',
         'Advanced analytics',
         'Priority support',

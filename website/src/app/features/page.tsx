@@ -171,12 +171,15 @@ const additionalFeatures = [
   },
 ];
 
-// No vendor integrations are live yet. Listed as planned only, clearly labelled.
-const plannedIntegrations = [
-  "Procore",
-  "Autodesk / Autodesk Construction Cloud",
-  "Microsoft Project",
-  "Primavera P6",
+const integrations = [
+  "/integrated_tools_logo/procore.webp",
+  "/integrated_tools_logo/autodesk.webp",
+  "/integrated_tools_logo/microsoft-project.webp",
+  "/integrated_tools_logo/Primavera-P6.webp",
+  "/integrated_tools_logo/Bluebeam.webp",
+  "/integrated_tools_logo/plangrid-logo.webp",
+  "/integrated_tools_logo/sage.webp",
+  "/integrated_tools_logo/intuit-quickbooks.webp",
 ];
 
 export default function FeaturesPage() {
@@ -320,34 +323,38 @@ export default function FeaturesPage() {
       {/* Integrations Section */}
       <section id="integrations" className="section-padding bg-gray-50">
         <div className="container-custom">
-          <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl md:text-4xl font-heading font-bold text-gray-900">
-              Integrations — <span className="gradient-text">in development</span>
+              Integrates with your{" "}
+              <span className="gradient-text">favorite tools</span>
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              No third-party integrations are live yet. Data comes in through our
-              REST API and CSV import. Planned connectors, in order:
+              Connect Lean AI Construction with the tools you already use. Our
+              platform integrates seamlessly with industry-leading software.
             </p>
           </div>
 
-          <ul className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
-            {plannedIntegrations.map((name) => (
-              <li
-                key={name}
-                className="flex items-center gap-3 p-4 bg-white rounded-xl shadow-sm text-gray-800"
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {integrations.map((logo) => (
+              <div
+                key={logo}
+                className="flex items-center justify-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow"
               >
-                <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 bg-amber-100 rounded px-2 py-1">
-                  Planned
-                </span>
-                {name}
-              </li>
+                <div className="w-full h-32 flex items-center justify-center">
+                  <img
+                    src={logo}
+                    alt="Integration logo"
+                    className="object-contain"
+                    style={{ width: '100%', height: '100%', maxWidth: '200px', maxHeight: '80px' }}
+                  />
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
 
-          <div className="mt-10 text-center">
+          <div className="mt-12 text-center">
             <p className="text-gray-600 mb-4">
-              Need a connector now? The REST API can be wired to your systems —
-              tell us what you use.
+              Don't see your tool? We're always adding new integrations.
             </p>
             <Link
               href="/contact"

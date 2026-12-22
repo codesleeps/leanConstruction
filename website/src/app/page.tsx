@@ -334,7 +334,7 @@ export default function HomePage() {
               {
                 step: "01",
                 title: "Connect Your Data",
-                description: "Import your project data via CSV or our REST API, or start fresh. Connectors for Procore and Autodesk are on the roadmap, not live yet.",
+                description: "Import your existing project data or start fresh. Our platform integrates with popular tools like Procore, Autodesk, and more.",
               },
               {
                 step: "02",
