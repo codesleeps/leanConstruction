@@ -56,7 +56,7 @@ app.include_router(onboarding_router, prefix="/api/v1")
 
 # Include authentication API routes
 from .api.auth import router as auth_router
-app.include_router(auth_router)
+app.include_router(auth_router, prefix="/api")
 
 # Include appointments API routes
 from .api.appointments import router as appointments_router
