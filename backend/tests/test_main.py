@@ -25,9 +25,9 @@ client = TestClient(app)
 
 
 def test_read_main():
-    """Test root endpoint"""
+    """Root serves the public site (reverse-proxied in prod, so it must not 4xx)."""
     response = client.get("/")
-    assert response.status_code == 404  # No root endpoint defined yet
+    assert response.status_code in (200, 307)
 
 
 def test_create_user():
