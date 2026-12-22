@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, Text, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, DateTime, Date, Float, Text, ForeignKey, Boolean
 from sqlalchemy.orm import relationship, Mapped
 from sqlalchemy.ext.declarative import declarative_base
 from datetime import datetime, timezone
@@ -63,6 +63,10 @@ class Task(Base):
     assigned_to = Column(Integer, ForeignKey("users.id"))
     estimated_hours = Column(Float)
     actual_hours = Column(Float)
+    # Programme fields (populated by CSV/Excel import; nullable for legacy rows)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
+    progress = Column(Float, nullable=True)  # 0-100
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

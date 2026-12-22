@@ -4,6 +4,50 @@ import logging
 
 logger = logging.getLogger("startup")
 
+# Columns added to `tasks` after the table already existed in production.
+# Base.metadata.create_all() never ALTERs existing tables, so we add them by
+# hand (idempotently) on every boot.
+TASK_EXTRA_COLUMNS = {
+    "start_date": "DATE",
+    "end_date": "DATE",
+    "progress": "FLOAT",
+}
+
+
+def ensure_schema_columns(bind=None):
+    """Add nullable columns missing from the live `tasks` table.
+
+    Works on both Postgres (prod) and SQLite (tests). Safe to call repeatedly:
+    existing columns are detected via SQLAlchemy inspect() and skipped.
+    """
+    from sqlalchemy import inspect, text
+    from .database import engine as default_engine
+
+    target_engine = bind or default_engine
+    try:
+        inspector = inspect(target_engine)
+        if "tasks" not in inspector.get_table_names():
+            return
+        existing = {col["name"] for col in inspector.get_columns("tasks")}
+        missing = [(name, ddl) for name, ddl in TASK_EXTRA_COLUMNS.items() if name not in existing]
+        if not missing:
+            return
+        # uvicorn runs multiple workers, so two processes can race here. Add each
+        # column in its own transaction and tolerate "already exists" on Postgres.
+        for name, ddl in missing:
+            try:
+                with target_engine.begin() as conn:
+                    if target_engine.dialect.name == "postgresql":
+                        conn.execute(text(f"ALTER TABLE tasks ADD COLUMN IF NOT EXISTS {name} {ddl}"))
+                    else:
+                        conn.execute(text(f"ALTER TABLE tasks ADD COLUMN {name} {ddl}"))
+                logger.info("Added missing column tasks.%s", name)
+            except Exception as exc:
+                logger.info("Column tasks.%s not added (may already exist): %s", name, exc)
+    except Exception as exc:  # never block startup on a schema nicety
+        logger.warning("Schema column check failed: %s", exc)
+
+
 def ensure_demo_user():
     """Create demo user if missing (survives DB resets)."""
     from .database import SessionLocal
@@ -42,4 +86,5 @@ def ensure_demo_user():
 def run_startup():
     logger.info("Running startup checks...")
     ensure_demo_user()
+    ensure_schema_columns()
     logger.info("Startup complete")
