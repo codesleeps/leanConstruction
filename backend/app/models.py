@@ -187,3 +187,25 @@ class PageView(Base):
     referrer = Column(String(255), nullable=True)
     user_agent = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+class IntegrationConnection(Base):
+    """A user's OAuth connection to a third-party construction tool.
+
+    Tokens are Fernet-encrypted (app.integrations.tokens) before storage.
+    external_id holds the vendor-side account/company/hub id needed to scope
+    API calls (Procore company id, QuickBooks realmId, ACC hub id).
+    """
+    __tablename__ = "integration_connections"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    provider = Column(String(50), nullable=False, index=True)
+    access_token = Column(Text, nullable=False)
+    refresh_token = Column(Text, nullable=True)
+    expires_at = Column(DateTime, nullable=True)
+    external_id = Column(String(255), nullable=True)
+    external_name = Column(String(255), nullable=True)
+    scopes = Column(String(500), nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    last_synced_at = Column(DateTime, nullable=True)

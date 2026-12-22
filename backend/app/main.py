@@ -78,6 +78,10 @@ app.include_router(feedback_router, prefix="/api/v1")
 from .api.analytics import router as analytics_router
 app.include_router(analytics_router, prefix="/api/v1")
 
+# Include integration connector routes (OAuth connect flow + sync)
+from .api.integrations import router as integrations_router
+app.include_router(integrations_router, prefix="/api/v1")
+
 # Dependency to get DB session
 def get_db():
     db = SessionLocal()
