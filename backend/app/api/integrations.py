@@ -57,9 +57,23 @@ def _read_state(state: str, provider_key: str) -> Dict:
     return payload
 
 
-def _redirect_uri(request: Request, provider_key: str) -> str:
-    base = (os.getenv("INTEGRATIONS_PUBLIC_BASE_URL") or str(request.base_url)).rstrip("/")
-    return f"{base}/integrations/{provider_key}/callback"
+PUBLIC_BASE_FALLBACK = "https://leanaiconstruction.com/api/v1"
+
+
+def _public_base(request: Optional[Request] = None) -> str:
+    """Base URL under which the integrations router is mounted (/api/v1)."""
+    env = os.getenv("INTEGRATIONS_PUBLIC_BASE_URL")
+    if env:
+        return env.rstrip("/")
+    if request is not None:
+        # Router is included with prefix "/api/v1" on the FastAPI app, which
+        # sits behind a path-preserving proxy, so request.base_url omits it.
+        return str(request.base_url).rstrip("/") + "/api/v1"
+    return PUBLIC_BASE_FALLBACK
+
+
+def _redirect_uri(request: Optional[Request], provider_key: str) -> str:
+    return f"{_public_base(request)}/integrations/{provider_key}/callback"
 
 
 def _provider_or_404(provider_key: str) -> oauth.Provider:
@@ -102,7 +116,9 @@ def _fresh_access_token(db: Session, conn: IntegrationConnection, provider: oaut
         refresh = tokens.decrypt(conn.refresh_token)
         if refresh:
             try:
-                payload = oauth.refresh_access_token(provider, refresh)
+                payload = oauth.refresh_access_token(
+                    provider, refresh, redirect_uri=_redirect_uri(None, provider.key)
+                )
             except oauth.OAuthError as exc:
                 raise HTTPException(status_code=exc.status_code if exc.status_code != 503 else 502, detail=str(exc))
             _save_tokens(db, conn, payload)

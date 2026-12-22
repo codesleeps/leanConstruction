@@ -238,9 +238,12 @@ def exchange_code(provider: Provider, code: str, redirect_uri: str) -> Dict:
     return _token_request(provider, data)
 
 
-def refresh_access_token(provider: Provider, refresh_token: str) -> Dict:
+def refresh_access_token(provider: Provider, refresh_token: str, redirect_uri: Optional[str] = None) -> Dict:
     provider = resolve_connectable(provider)
     data = {"grant_type": "refresh_token", "refresh_token": refresh_token}
+    # RFC 6749 s6: redirect_uri must be repeated when it was sent at authorization.
+    if redirect_uri:
+        data["redirect_uri"] = redirect_uri
     return _token_request(provider, data)
 
 

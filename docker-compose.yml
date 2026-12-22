@@ -24,6 +24,7 @@ services:
       - ./backend/.env
     environment:
       DATABASE_URL: postgresql://postgres:password@db/leandb
+      INTEGRATIONS_PUBLIC_BASE_URL: https://leanaiconstruction.com/api/v1
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

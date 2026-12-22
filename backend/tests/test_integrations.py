@@ -290,3 +290,21 @@ def test_non_oauth_provider_authorize_is_400(monkeypatch):
     resp = client.get("/api/v1/integrations/sage/authorize", headers=headers)
     assert resp.status_code == 400
     assert "partner" in resp.json()["detail"]
+
+
+
+def test_redirect_uri_keeps_api_v1_prefix(monkeypatch):
+    """Authorize redirect_uri must carry /api/v1 so it matches the callback route."""
+    from types import SimpleNamespace
+    from app.api import integrations as api
+
+    monkeypatch.delenv("INTEGRATIONS_PUBLIC_BASE_URL", raising=False)
+    fake_request = SimpleNamespace(base_url="https://leanaiconstruction.com/")
+    assert api._redirect_uri(fake_request, "procore") == (
+        "https://leanaiconstruction.com/api/v1/integrations/procore/callback"
+    )
+    assert api._redirect_uri(None, "autodesk") == (
+        "https://leanaiconstruction.com/api/v1/integrations/autodesk/callback"
+    )
+    monkeypatch.setenv("INTEGRATIONS_PUBLIC_BASE_URL", "https://example.com/api/v1/")
+    assert api._redirect_uri(None, "procore") == "https://example.com/api/v1/integrations/procore/callback"
