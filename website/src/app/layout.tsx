@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { LazyWidgets } from "@/components/ui/LazyWidgets";
@@ -67,7 +67,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body className="min-h-screen bg-gray-50 flex flex-col">
-        <Header />
+        <SiteHeader />
         <main className="flex-grow">
           {children}
         </main>
