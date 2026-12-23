@@ -503,7 +503,7 @@ async def forecast_schedule(request: ForecastRequest):
         if request.historical_data:
             project_data['historical_data'] = request.historical_data
         
-        result = system.schedule_model.predict(project_data)
+        result = await system.schedule_model.predict(project_data)
         
         return {
             "status": "success",
@@ -533,7 +533,7 @@ async def forecast_cost(request: ForecastRequest):
         if request.historical_data:
             project_data['historical_data'] = request.historical_data
         
-        result = system.cost_model.predict(project_data)
+        result = await system.cost_model.predict(project_data)
         
         return {
             "status": "success",

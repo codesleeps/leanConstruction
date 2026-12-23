@@ -272,6 +272,67 @@ async def read_users_me(current_user: User = Depends(get_current_active_user)):
         "role": current_user.role
     }
 
+
+class BrandingPayload(BaseModel):
+    brand_name: Optional[str] = None
+    brand_color: Optional[str] = None
+    brand_footer: Optional[str] = None
+    brand_logo_url: Optional[str] = None
+
+
+def _branding_dict(user: User) -> dict:
+    return {
+        "brand_name": getattr(user, "brand_name", None),
+        "brand_color": getattr(user, "brand_color", None),
+        "brand_footer": getattr(user, "brand_footer", None),
+        "brand_logo_url": getattr(user, "brand_logo_url", None),
+    }
+
+
+@router.get("/branding", response_model=dict)
+async def get_branding(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """White-label settings applied to exported reports for this account."""
+    user = db.query(User).filter(User.id == current_user.id).first()
+    return _branding_dict(user or current_user)
+
+
+@router.put("/branding", response_model=dict)
+async def update_branding(
+    payload: BrandingPayload,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Save white-label settings (name, accent colour, footer, logo URL)."""
+    import re
+
+    user = db.query(User).filter(User.id == current_user.id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    def clean(value: Optional[str], max_len: int) -> Optional[str]:
+        if value is None:
+            return None
+        value = value.strip()
+        return value[:max_len] if value else None
+
+    color = clean(payload.brand_color, 16)
+    if color is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+        raise HTTPException(status_code=400, detail="brand_color must be a hex colour like #1f6feb")
+    logo = clean(payload.brand_logo_url, 300)
+    if logo is not None and not logo.lower().startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="brand_logo_url must start with http:// or https://")
+
+    user.brand_name = clean(payload.brand_name, 120)
+    user.brand_color = color
+    user.brand_footer = clean(payload.brand_footer, 200)
+    user.brand_logo_url = logo
+    db.commit()
+    db.refresh(user)
+    return _branding_dict(user)
+
 @router.post("/forgot-password")
 async def forgot_password(
     reset_request: PasswordResetRequest,
@@ -672,9 +733,12 @@ def get_demo_features(account_type: str) -> list:
             "Timeline tracking"
         ],
         "medium": [
-            "Waste logs across eight lean categories",
+            "Advanced waste detection",
+            "Predictive analytics",
+            "Mobile app access",
             "Team collaboration",
             "Detailed reporting",
+            "Waste logs across eight lean categories",
             "Fuel reconciliation",
             "Weekly report pack"
         ],
@@ -687,6 +751,13 @@ def get_demo_features(account_type: str) -> list:
             "£36B→£102B cost growth"
         ],
         "enterprise": [
+            "AI-powered predictions",
+            "Custom integrations",
+            "White-label options",
+            "Priority support",
+            "Custom reporting",
+            "Advanced analytics",
+            "Multi-project oversight",
             "AI project assistant",
             "Multi-project dashboard",
             "Cost overrun model",

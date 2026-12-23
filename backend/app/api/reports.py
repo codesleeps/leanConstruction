@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy.orm import Session
 
 from ..auth import get_current_active_user
@@ -60,6 +60,25 @@ def _owned_project(db: Session, user: User, project_id: int) -> Project:
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
     return project
+
+
+def _fire_report_webhooks(db, user, report: dict) -> None:
+    """Notify any custom webhooks the user registered about a generated report."""
+    try:
+        from ..integrations.webhooks import dispatch
+
+        dispatch(
+            db,
+            user.id,
+            "report.generated",
+            {
+                "project": report.get("project"),
+                "period": report.get("period"),
+                "generated_at": report.get("generated_at"),
+            },
+        )
+    except Exception:
+        pass
 
 
 def build_report(
@@ -148,6 +167,12 @@ def build_report(
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "project": {"id": project.id, "name": project.name, "status": project.status},
+        "branding": {
+            "brand_name": getattr(user, "brand_name", None),
+            "brand_color": getattr(user, "brand_color", None),
+            "brand_footer": getattr(user, "brand_footer", None),
+            "brand_logo_url": getattr(user, "brand_logo_url", None),
+        },
         "period": {"from_date": from_d.isoformat(), "to_date": to_d.isoformat()},
         "programme": {
             "total_tasks": len(tasks),
@@ -209,6 +234,14 @@ def _render_pdf(report: dict) -> bytes:
     )
 
     buf = io.BytesIO()
+    branding = report.get("branding") or {}
+    brand_name = (branding.get("brand_name") or "").strip()
+    brand_color = (branding.get("brand_color") or "").strip() or "#eef2f7"
+    brand_footer = (branding.get("brand_footer") or "").strip()
+    try:
+        accent = colors.HexColor(brand_color)
+    except Exception:
+        accent = colors.HexColor("#1f6feb")
     doc = SimpleDocTemplate(
         buf,
         pagesize=A4,
@@ -216,10 +249,12 @@ def _render_pdf(report: dict) -> bytes:
         rightMargin=18 * mm,
         topMargin=16 * mm,
         bottomMargin=16 * mm,
-        title=f"Site report - {report['project']['name']}",
+        title=f"{brand_name + ' ' if brand_name else ''}site report - {report['project']['name']}",
     )
     styles = getSampleStyleSheet()
-    h1 = ParagraphStyle("H1x", parent=styles["Heading1"], fontSize=16, spaceAfter=2)
+    h1 = ParagraphStyle(
+        "H1x", parent=styles["Heading1"], fontSize=16, spaceAfter=2, textColor=accent
+    )
     h2 = ParagraphStyle("H2x", parent=styles["Heading2"], fontSize=12, spaceBefore=10, spaceAfter=4)
     small = ParagraphStyle("Smallx", parent=styles["Normal"], fontSize=8, textColor=colors.HexColor("#555555"))
     body = styles["Normal"]
@@ -243,7 +278,9 @@ def _render_pdf(report: dict) -> bytes:
         return f"£{v:,.2f}"
 
     story = []
-    story.append(Paragraph("Weekly site report", h1))
+    story.append(
+        Paragraph(f"{brand_name + ' — ' if brand_name else ''}Weekly site report", h1)
+    )
     story.append(Paragraph(f"<b>{report['project']['name']}</b>", body))
     story.append(
         Paragraph(
@@ -378,6 +415,20 @@ def _render_pdf(report: dict) -> bytes:
     for n in report["notes"]:
         story.append(Paragraph(f"&bull; {n}", small))
 
+    if brand_footer:
+        story.append(Spacer(1, 8))
+        story.append(Paragraph(brand_footer, small))
+
+    if branding.get("brand_logo_url"):
+        story.insert(
+            0,
+            Paragraph(
+                f"<link href='{branding['brand_logo_url']}' color='{accent.hexval()}'>"
+                f"{branding['brand_logo_url']}</link>",
+                small,
+            ),
+        )
+
     doc.build(story)
     return buf.getvalue()
 
@@ -388,7 +439,14 @@ def _render_xlsx(report: dict) -> bytes:
 
     wb = Workbook()
     header_fill = PatternFill("solid", fgColor="EEF2F7")
-    bold = Font(bold=True)
+    branding = report.get("branding") or {}
+    brand_name = (branding.get("brand_name") or "").strip()
+    brand_color = (branding.get("brand_color") or "").strip()
+    brand_footer = (branding.get("brand_footer") or "").strip()
+    styled = brand_color.startswith("#") and len(brand_color) == 7
+    bold = Font(bold=True, color="FFFFFF" if styled else "000000")
+    if styled:
+        header_fill = PatternFill("solid", fgColor=brand_color[1:].upper())
 
     def style_header(ws, width_map):
         for col, width in width_map.items():
@@ -399,8 +457,14 @@ def _render_xlsx(report: dict) -> bytes:
         ws.freeze_panes = "A2"
 
     ws = wb.active
+    if ws is None:
+        ws = wb.create_sheet("Summary")
     ws.title = "Summary"
     ws.append(["Metric", "Value"])
+    if brand_name:
+        ws.append(["Report branding", brand_name])
+    if brand_footer:
+        ws.append(["Footer", brand_footer])
     ws.append(["Project", report["project"]["name"]])
     ws.append(["From", report["period"]["from_date"]])
     ws.append(["To", report["period"]["to_date"]])
@@ -538,6 +602,7 @@ def weekly_report_pdf(
     report = _report_or_http(
         db, current_user, project_id, from_date, to_date, price_per_litre
     )
+    _fire_report_webhooks(db, current_user, report)
     pdf = _render_pdf(report)
     return StreamingResponse(
         io.BytesIO(pdf),
@@ -561,6 +626,7 @@ def weekly_report_xlsx(
     report = _report_or_http(
         db, current_user, project_id, from_date, to_date, price_per_litre
     )
+    _fire_report_webhooks(db, current_user, report)
     xlsx = _render_xlsx(report)
     return StreamingResponse(
         io.BytesIO(xlsx),
@@ -568,4 +634,86 @@ def weekly_report_xlsx(
         headers={
             "Content-Disposition": f'attachment; filename="{_filename(report, "xlsx")}"'
         },
+    )
+
+
+# --------------------------------------------------------------------------
+# Custom report: pick which sections the pack contains, export JSON or CSV.
+# --------------------------------------------------------------------------
+
+_CUSTOM_SECTIONS = ("programme", "waste", "fuel")
+
+
+def _flatten(prefix: str, value, rows: list) -> None:
+    if isinstance(value, dict):
+        for k, v in value.items():
+            _flatten(f"{prefix}.{k}" if prefix else str(k), v, rows)
+    elif isinstance(value, list):
+        rows.append((prefix + ".count", len(value)))
+        for i, item in enumerate(value):
+            if isinstance(item, (dict, list)):
+                _flatten(f"{prefix}[{i}]", item, rows)
+            else:
+                rows.append((f"{prefix}[{i}]", item))
+    else:
+        rows.append((prefix, "" if value is None else value))
+
+
+@router.get("/reports/custom")
+def custom_report(
+    project_id: int = Query(...),
+    from_date: Optional[date] = Query(default=None),
+    to_date: Optional[date] = Query(default=None),
+    price_per_litre: Optional[float] = Query(default=None, ge=0),
+    sections: str = Query(default="programme,waste,fuel"),
+    format: str = Query(default="json", pattern="^(json|csv)$"),
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Build a report from the sections you choose; JSON or a flat CSV."""
+    wanted = [s.strip().lower() for s in (sections or "").split(",") if s.strip()]
+    unknown = [s for s in wanted if s not in _CUSTOM_SECTIONS]
+    if unknown:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown section(s): {', '.join(unknown)}. Choose from {', '.join(_CUSTOM_SECTIONS)}",
+        )
+    if not wanted:
+        raise HTTPException(status_code=400, detail="Select at least one section")
+
+    report = _report_or_http(
+        db, current_user, project_id, from_date, to_date, price_per_litre
+    )
+    _fire_report_webhooks(db, current_user, report)
+    trimmed = {
+        "generated_at": report["generated_at"],
+        "project": report["project"],
+        "branding": report.get("branding"),
+        "period": report["period"],
+        "sections": wanted,
+    }
+    for s in wanted:
+        trimmed[s] = report.get(s)
+
+    if format == "json":
+        return trimmed
+
+    import csv
+
+    rows: list = []
+    for s in wanted:
+        _flatten(s, report.get(s), rows)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["metric", "value"])
+    writer.writerow(["project", report["project"]["name"]])
+    writer.writerow(["from_date", report["period"]["from_date"]])
+    writer.writerow(["to_date", report["period"]["to_date"]])
+    for k, v in rows:
+        writer.writerow([k, v])
+    filename = f"{_filename(report, 'csv')}"
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )

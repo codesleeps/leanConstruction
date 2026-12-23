@@ -1,10 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { LazyWidgets } from "@/components/ui/LazyWidgets";
 import { PageviewTracker } from "@/components/ui/PageviewTracker";
+import { PwaRegister } from "@/components/ui/PwaRegister";
+
+export const viewport: Viewport = {
+  themeColor: "#1f6feb",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://leanaiconstruction.com"),
@@ -12,6 +19,9 @@ export const metadata: Metadata = {
   description: "Transform your construction projects with AI-powered waste detection, predictive analytics, and lean methodology tools. Reduce costs by up to 30% and improve efficiency.",
   keywords: "construction management, AI, lean construction, waste detection, predictive analytics, project management, construction software",
   authors: [{ name: "Lean AI Construction" }],
+  manifest: "/manifest.webmanifest",
+  applicationName: "Lean AI Construction",
+  appleWebApp: { capable: true, title: "Lean AI Construction", statusBarStyle: "default" },
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -75,6 +85,7 @@ export default function RootLayout({
         <BackToTop />
         <LazyWidgets />
         <PageviewTracker />
+        <PwaRegister />
       </body>
     </html>
   );

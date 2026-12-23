@@ -360,3 +360,112 @@ def list_remote_projects(
         "projects": projects,
         "synced_at": conn.last_synced_at.isoformat(),
     }
+
+
+# ------------------------------------------------- custom integrations (webhooks)
+
+from pydantic import BaseModel, Field  # noqa: E402
+from ..models import OutboundWebhook  # noqa: E402
+from ..integrations import webhooks as webhook_dispatch  # noqa: E402
+
+
+class WebhookIn(BaseModel):
+    url: str = Field(min_length=10, max_length=500, pattern=r"^https?://")
+    events: str = Field(default="report.generated", max_length=200)
+    secret: Optional[str] = Field(default=None, max_length=120)
+
+
+def _hook_dict(h: OutboundWebhook) -> Dict:
+    return {
+        "id": h.id,
+        "url": h.url,
+        "events": h.events,
+        "has_secret": bool(h.secret),
+        "active": bool(h.active),
+        "created_at": h.created_at.isoformat() if h.created_at else None,
+        "last_sent_at": h.last_sent_at.isoformat() if h.last_sent_at else None,
+        "last_status": h.last_status,
+    }
+
+
+@router.get("/webhooks")
+def list_webhooks(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """List the user's custom outbound webhooks."""
+    rows = (
+        db.query(OutboundWebhook)
+        .filter(OutboundWebhook.user_id == current_user.id)
+        .order_by(OutboundWebhook.created_at.desc())
+        .all()
+    )
+    return {
+        "available_events": ["report.generated", "waste.logged"],
+        "webhooks": [_hook_dict(h) for h in rows],
+    }
+
+
+@router.post("/webhooks")
+def create_webhook(
+    body: WebhookIn,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Register a custom integration: we POST JSON to your URL on each event."""
+    hook = OutboundWebhook(
+        user_id=current_user.id,
+        url=body.url.strip(),
+        events=(body.events or "report.generated").strip(),
+        secret=(body.secret or None),
+    )
+    db.add(hook)
+    db.commit()
+    db.refresh(hook)
+    return {"status": "success", "webhook": _hook_dict(hook)}
+
+
+@router.delete("/webhooks/{webhook_id}")
+def delete_webhook(
+    webhook_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    hook = (
+        db.query(OutboundWebhook)
+        .filter(OutboundWebhook.id == webhook_id, OutboundWebhook.user_id == current_user.id)
+        .first()
+    )
+    if not hook:
+        raise HTTPException(status_code=404, detail="Webhook not found")
+    db.delete(hook)
+    db.commit()
+    return {"status": "success", "deleted": webhook_id}
+
+
+@router.post("/webhooks/{webhook_id}/test")
+def test_webhook(
+    webhook_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Send a test ping to the webhook and report the HTTP status returned."""
+    hook = (
+        db.query(OutboundWebhook)
+        .filter(OutboundWebhook.id == webhook_id, OutboundWebhook.user_id == current_user.id)
+        .first()
+    )
+    if not hook:
+        raise HTTPException(status_code=404, detail="Webhook not found")
+    status = webhook_dispatch._post_one(
+        hook,
+        "ping",
+        {"message": "Lean AI Construction webhook test", "user": current_user.email},
+        db,
+    )
+    db.commit()
+    return {
+        "status": "success" if 200 <= status < 300 else "failed",
+        "http_status": status,
+        "delivered": 200 <= status < 300,
+    }

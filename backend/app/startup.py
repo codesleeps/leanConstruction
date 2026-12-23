@@ -14,9 +14,17 @@ TASK_EXTRA_COLUMNS = {
     "blocker_reason": "VARCHAR(120)",
 }
 
+# White-label / branding fields added to `users` after the table existed.
+USER_EXTRA_COLUMNS = {
+    "brand_name": "VARCHAR(120)",
+    "brand_color": "VARCHAR(16)",
+    "brand_footer": "VARCHAR(200)",
+    "brand_logo_url": "VARCHAR(300)",
+}
+
 
 def ensure_schema_columns(bind=None):
-    """Add nullable columns missing from the live `tasks` table.
+    """Add nullable columns missing from tables that pre-date them.
 
     Works on both Postgres (prod) and SQLite (tests). Safe to call repeatedly:
     existing columns are detected via SQLAlchemy inspect() and skipped.
@@ -27,24 +35,32 @@ def ensure_schema_columns(bind=None):
     target_engine = bind or default_engine
     try:
         inspector = inspect(target_engine)
-        if "tasks" not in inspector.get_table_names():
-            return
-        existing = {col["name"] for col in inspector.get_columns("tasks")}
-        missing = [(name, ddl) for name, ddl in TASK_EXTRA_COLUMNS.items() if name not in existing]
-        if not missing:
-            return
+        tables = set(inspector.get_table_names())
         # uvicorn runs multiple workers, so two processes can race here. Add each
         # column in its own transaction and tolerate "already exists" on Postgres.
-        for name, ddl in missing:
+        for table, wanted in (
+            ("tasks", TASK_EXTRA_COLUMNS),
+            ("users", USER_EXTRA_COLUMNS),
+        ):
+            if table not in tables:
+                continue
             try:
-                with target_engine.begin() as conn:
-                    if target_engine.dialect.name == "postgresql":
-                        conn.execute(text(f"ALTER TABLE tasks ADD COLUMN IF NOT EXISTS {name} {ddl}"))
-                    else:
-                        conn.execute(text(f"ALTER TABLE tasks ADD COLUMN {name} {ddl}"))
-                logger.info("Added missing column tasks.%s", name)
+                existing = {col["name"] for col in inspector.get_columns(table)}
+                missing = [(name, ddl) for name, ddl in wanted.items() if name not in existing]
+                for name, ddl in missing:
+                    try:
+                        with target_engine.begin() as conn:
+                            if target_engine.dialect.name == "postgresql":
+                                conn.execute(
+                                    text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {name} {ddl}")
+                                )
+                            else:
+                                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+                        logger.info("Added missing column %s.%s", table, name)
+                    except Exception as exc:
+                        logger.info("Column %s.%s not added (may already exist): %s", table, name, exc)
             except Exception as exc:
-                logger.info("Column tasks.%s not added (may already exist): %s", name, exc)
+                logger.warning("Schema column check failed for %s: %s", table, exc)
     except Exception as exc:  # never block startup on a schema nicety
         logger.warning("Schema column check failed: %s", exc)
 
@@ -86,6 +102,6 @@ def ensure_demo_user():
 
 def run_startup():
     logger.info("Running startup checks...")
-    ensure_demo_user()
     ensure_schema_columns()
+    ensure_demo_user()
     logger.info("Startup complete")

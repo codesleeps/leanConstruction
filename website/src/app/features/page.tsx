@@ -289,11 +289,13 @@ export default function FeaturesPage() {
                 Integrations with other construction software
               </h3>
               <p className="mt-2 text-gray-600">
-                Connectors to Procore, Autodesk Construction Cloud, PlanGrid,
-                QuickBooks and Microsoft Project are a planned path, not live
-                today. Primavera P6, Sage and Bluebeam would need your own
-                licence to connect. Inside the app the integrations page shows
-                each connector as &ldquo;coming soon&rdquo;.
+                Custom integrations are live as outbound webhooks: point a
+                webhook at your own endpoint and we POST signed JSON when a
+                report is generated or a waste log is added. Named connectors
+                to Procore, Autodesk Construction Cloud, PlanGrid, QuickBooks
+                and Microsoft Project are a planned path, not live today.
+                Primavera P6, Sage and Bluebeam would need your own licence to
+                connect.
               </p>
             </div>
             <div className="bg-white rounded-2xl p-6 shadow-sm">
@@ -301,9 +303,10 @@ export default function FeaturesPage() {
                 Mobile apps
               </h3>
               <p className="mt-2 text-gray-600">
-                There is no native iOS or Android app. The web app works in a
-                phone browser, which is enough for the quick-add forms and the
-                weekly tasks, and nothing more is claimed.
+                Mobile access is an installable web app (PWA) — add it to your
+                home screen, it runs standalone and keeps a cached shell when
+                the signal drops. Quick-add forms and weekly tasks work on a
+                phone. There is no App Store or Play Store app.
               </p>
             </div>
             <div className="bg-white rounded-2xl p-6 shadow-sm">

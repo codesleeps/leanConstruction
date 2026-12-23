@@ -29,6 +29,12 @@ class User(Base):
     demo_account: Mapped[bool] = Column(Boolean, default=False)  # Mark as demo account
     trial_expires_at: Mapped[datetime | None] = Column(DateTime, nullable=True)
 
+    # White-label options — applied to exported reports (weekly PDF / Excel)
+    brand_name: Mapped[str | None] = Column(String(120), nullable=True)
+    brand_color: Mapped[str | None] = Column(String(16), nullable=True)  # #RRGGBB
+    brand_footer: Mapped[str | None] = Column(String(200), nullable=True)
+    brand_logo_url: Mapped[str | None] = Column(String(300), nullable=True)
+
     projects = relationship("Project", back_populates="owner")
     onboarding_events = relationship("OnboardingEvent", back_populates="user")
 
@@ -243,3 +249,36 @@ class FuelUsage(Base):
     hours = Column(Float, nullable=False)
     burn_rate_lph = Column(Float, nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class SupportTicket(Base):
+    """Support request raised from the in-app Help panel."""
+    __tablename__ = "support_tickets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=True)
+    user_email = Column(String(255), nullable=True)
+    subject = Column(String(200), nullable=False)
+    message = Column(Text, nullable=False)
+    priority = Column(String(20), default="normal", nullable=False)
+    status = Column(String(20), default="open", nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class OutboundWebhook(Base):
+    """User-defined outbound webhook — the 'custom integration' path.
+
+    POSTs JSON to the customer's own endpoint when subscribed events fire
+    (e.g. report.generated), signed with HMAC-SHA256 when a secret is set.
+    """
+    __tablename__ = "outbound_webhooks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    url = Column(String(500), nullable=False)
+    events = Column(String(200), nullable=False, default="report.generated")
+    secret = Column(String(120), nullable=True)
+    active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    last_sent_at = Column(DateTime, nullable=True)
+    last_status = Column(Integer, nullable=True)

@@ -69,10 +69,16 @@ const DemoPage = () => {
       projectCount: '10-50 projects',
       color: 'green',
       features: [
-        'Waste logs across eight lean categories',
+        'Advanced waste detection',
+        'Predictive analytics',
+        'Mobile app access',
         'Team collaboration',
         'Detailed reporting',
-        'AI project assistant'
+        'AI-powered insights',
+        'AI project assistant',
+        'Waste logs across eight lean categories',
+        'Fuel reconciliation',
+        'Weekly report pack'
       ],
       sampleProjects: [
         'Commercial Building Phase 1 - $1.2M',
@@ -89,6 +95,12 @@ const DemoPage = () => {
       projectCount: '50+ projects',
       color: 'purple',
       features: [
+        'AI-powered predictions',
+        'Custom integrations',
+        'White-label options',
+        'Priority support',
+        'Custom reporting',
+        'Advanced analytics',
         'AI project assistant',
         'Multi-project dashboard',
         'Cost overrun model',

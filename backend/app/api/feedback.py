@@ -2,14 +2,14 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..auth import SECRET_KEY, ALGORITHM
 from ..database import SessionLocal, get_db
-from ..models import UserFeedback, User
+from ..models import SupportTicket, UserFeedback, User
 from jose import JWTError, jwt
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
@@ -26,8 +26,14 @@ def _optional_user(authorization: Optional[str], db: Session):
         return None
     try:
         payload = jwt.decode(authorization.split(" ", 1)[1].strip(), SECRET_KEY, algorithms=[ALGORITHM])
-        uid = payload.get("sub")
-        return db.query(User).filter(User.id == int(uid)).first() if uid is not None else None
+        sub = payload.get("sub")
+        if sub is None:
+            return None
+        # Access tokens carry the email in `sub`; accept a numeric id too.
+        try:
+            return db.query(User).filter(User.id == int(sub)).first()
+        except (ValueError, TypeError):
+            return db.query(User).filter(User.email == str(sub)).first()
     except (JWTError, ValueError, TypeError):
         return None
 
@@ -81,4 +87,96 @@ def feedback_summary(db: Session = Depends(get_db)):
             }
             for r in recent
         ],
+    }
+
+
+class SupportIn(BaseModel):
+    subject: str = Field(min_length=3, max_length=200)
+    message: str = Field(min_length=5, max_length=4000)
+    priority: Optional[str] = Field(default="normal", pattern="^(normal|high)$")
+
+
+@router.post("/support")
+def create_support_ticket(
+    body: SupportIn,
+    db: Session = Depends(get_db),
+    authorization: Optional[str] = Header(default=None),
+):
+    """Raise a support ticket. Notifies the team inbox by email."""
+    from ..integrations.email_service import EmailService
+
+    user = _optional_user(authorization, db)
+    if not user:
+        raise HTTPException(status_code=401, detail="Sign in to raise a support ticket")
+
+    ticket = SupportTicket(
+        user_id=user.id,
+        user_email=user.email,
+        subject=body.subject.strip(),
+        message=body.message.strip(),
+        priority=body.priority or "normal",
+    )
+    db.add(ticket)
+    db.commit()
+    db.refresh(ticket)
+
+    notified = False
+    try:
+        import os
+
+        inbox = os.getenv("SUPPORT_INBOX") or os.getenv("FROM_EMAIL") or "info@leanaiconstruction.com"
+        label = "PRIORITY" if ticket.priority == "high" else "Support"
+        email = EmailService()
+        result = email.send_email(
+            to_email=inbox,
+            subject=f"[{label}] {ticket.subject} (ticket #{ticket.id})",
+            html_content=(
+                f"<p><b>From:</b> {user.full_name or user.email} &lt;{user.email}&gt;"
+                f"<br><b>Company:</b> {user.company or '-'}"
+                f"<br><b>Priority:</b> {ticket.priority}"
+                f"<br><b>Ticket:</b> #{ticket.id}</p>"
+                f"<p>{ticket.message}</p>"
+            ),
+        )
+        notified = bool(result.get("success"))
+    except Exception:
+        notified = False
+
+    return {
+        "status": "success",
+        "id": ticket.id,
+        "priority": ticket.priority,
+        "notified": notified,
+        "created_at": ticket.created_at.isoformat() if ticket.created_at else None,
+    }
+
+
+@router.get("/support")
+def list_support_tickets(
+    db: Session = Depends(get_db),
+    authorization: Optional[str] = Header(default=None),
+):
+    """List the signed-in user's own support tickets."""
+    user = _optional_user(authorization, db)
+    if not user:
+        raise HTTPException(status_code=401, detail="Sign in to view support tickets")
+    rows = (
+        db.query(SupportTicket)
+        .filter(SupportTicket.user_id == user.id)
+        .order_by(SupportTicket.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    return {
+        "tickets": [
+            {
+                "id": r.id,
+                "subject": r.subject,
+                "message": r.message,
+                "priority": r.priority,
+                "status": r.status,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ]
     }
