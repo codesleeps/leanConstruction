@@ -2277,7 +2277,7 @@ async def ingest_hs2_live_data(background_tasks: BackgroundTasks):
             
             hs2 = Project(
                 name="HS2 London-Birmingham Phase 1",
-                description=f"High Speed 2 rail link — Phase 1 from London Euston to Birmingham Curzon Street. Latest estimate: £{data_ingestion.hs2_snapshot.current_cost_low/1e9:.1f}B-£{data_ingestion.hs2_snapshot.current_cost_high/1e9:.1f}B. Overrun from original £{data_ingestion.hs2_snapshot.original_budget_full_network/1e9:.0f}B full-network budget. Identifiable waste: £{sum(w['cost'] for w in data_ingestion.hs2_snapshot.waste_breakdown)/1e9:.1f}B.",
+                description=f"High Speed 2 rail link — Phase 1 from London Euston to Birmingham Curzon Street. Latest estimate: £{data_ingestion.hs2_snapshot.current_cost_low/1e9:.1f}B-£{data_ingestion.hs2_snapshot.current_cost_high/1e9:.1f}B. Overrun from original £{data_ingestion.hs2_snapshot.original_budget_full_network/1e9:.0f}B full-network budget. Modelled waste allocation: £{sum(w['cost'] for w in data_ingestion.hs2_snapshot.waste_breakdown)/1e9:.1f}B (editorial estimate, not an audited figure).",
                 owner_id=user.id,
                 status="active",
                 budget=data_ingestion.hs2_snapshot.current_cost_high,

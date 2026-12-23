@@ -18,7 +18,7 @@ import {
 const features = [
   {
     name: "Cost Overrun Model",
-    description: "Tracks original budget, current cost range and spend to date, and attributes the gap across the eight lean waste categories.",
+    description: "Tracks original budget, current cost range and spend to date, and models the gap across the eight lean waste categories (an editorial allocation, not an audited figure).",
     icon: Brain,
     color: "bg-purple-500",
   },
@@ -309,7 +309,8 @@ export default function HomePage() {
           <div className="text-center mt-12">
             <p className="text-sm text-gray-500">
               The current dataset is HS2 London–Birmingham Phase 1, compiled from published NAO,
-              DfT and review-body figures. Additional projects are stored in the same structure.
+              DfT and review-body figures. The waste-category split is a modelled editorial
+              allocation, not an audited figure. Additional projects are stored in the same structure.
             </p>
           </div>
         </div>

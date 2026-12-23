@@ -680,7 +680,7 @@ def get_demo_features(account_type: str) -> list:
         ],
         "hs2": [
             "Real HS2 Phase 1 data",
-            "£32.5B DOWNTIME waste analysis",
+            "£32.5B modelled waste allocation (editorial, not audited)",
             "NAO-verified cost overruns",
             "8 waste categories tracked",
             "Live project timeline",
@@ -689,7 +689,7 @@ def get_demo_features(account_type: str) -> list:
         "hs2": [
             {
                 "name": "HS2 Phase 1 — London to Birmingham",
-                "description": "134-mile high-speed railway. Original budget £36B, now £87-102B. £32.5B waste identified via DOWNTIME analysis.",
+                "description": "134-mile high-speed railway. Original budget £36B, now £87-102B. £32.5B modelled waste allocation across eight lean categories (editorial estimate, not an audited figure).",
                 "budget": 87700000000,
                 "tasks": 320,
                 "waste_logs": 10,
@@ -776,7 +776,7 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
         ],
         "hs2": [
             "Real HS2 Phase 1 data",
-            "£32.5B DOWNTIME waste analysis",
+            "£32.5B modelled waste allocation (editorial, not audited)",
             "NAO-verified cost overruns",
             "8 waste categories tracked",
             "Live project timeline",
@@ -785,7 +785,7 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
         "hs2": [
             {
                 "name": "HS2 Phase 1 — London to Birmingham",
-                "description": "134-mile high-speed railway. Original budget £36B, now £87-102B. £32.5B waste identified via DOWNTIME analysis.",
+                "description": "134-mile high-speed railway. Original budget £36B, now £87-102B. £32.5B modelled waste allocation across eight lean categories (editorial estimate, not an audited figure).",
                 "budget": 87700000000,
                 "tasks": 320,
                 "waste_logs": 10,

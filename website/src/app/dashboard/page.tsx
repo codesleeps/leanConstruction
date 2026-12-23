@@ -323,7 +323,8 @@ export default function Dashboard() {
               Waste &amp; loss breakdown
             </h2>
             <p className="text-sm text-gray-500">
-              Documented cost of delay, defects and rework
+              Modelled estimate — the cost gap allocated across the eight lean
+              waste categories. Not an NAO-audited figure.
             </p>
           </div>
           <div className="p-5 space-y-5">
@@ -494,8 +495,9 @@ export default function Dashboard() {
 
         <p className="text-xs text-gray-500 flex items-center gap-2">
           <Building2 className="h-3.5 w-3.5" />
-          Built for HS2 Phase 1 (London–Birmingham). Figures from published
-          HS2 Ltd and NAO cost reporting.
+          Built for HS2 Phase 1 (London–Birmingham). Cost and spend figures
+          from published HS2 Ltd and NAO reporting; the waste split is a
+          modelled editorial allocation, not an audited figure.
         </p>
       </main>
     </div>
