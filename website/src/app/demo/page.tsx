@@ -23,6 +23,25 @@ const DemoPage = () => {
 
   const demoTypes = [
     {
+      id: 'hs2',
+      name: 'HS2 Phase 1',
+      icon: BarChart3,
+      description: 'Flagship infrastructure programme demo - fuel reconciliation included',
+      employeeCount: 'Programme / client view',
+      projectCount: '1 live programme project',
+      color: 'red',
+      features: [
+        'Programme Command Centre dashboard',
+        'Fuel reconciliation by bowser (litres vs plant hours)',
+        'Programme import (CSV / Excel)',
+        'AI assistant grounded in project data',
+        'Integrations view'
+      ],
+      sampleProjects: [
+        'HS2 Phase One - London to West Midlands (reference figures)'
+      ]
+    },
+    {
       id: 'small',
       name: 'Small Contractor',
       icon: Building,
@@ -140,6 +159,13 @@ const DemoPage = () => {
         icon: 'text-purple-600',
         button: 'bg-purple-600 hover:bg-purple-700',
         accent: 'text-purple-900'
+      },
+      red: {
+        bg: 'bg-red-50',
+        border: 'border-red-200',
+        icon: 'text-red-600',
+        button: 'bg-red-600 hover:bg-red-700',
+        accent: 'text-red-900'
       }
     };
     return colors[color as keyof typeof colors];
@@ -233,7 +259,7 @@ const DemoPage = () => {
         </div>
 
         {/* Demo Types */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {demoTypes.map((demo) => {
             const IconComponent = demo.icon;
             const colors = getColorClasses(demo.color);

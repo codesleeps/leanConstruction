@@ -895,6 +895,36 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
             )
             db.add(waste_log)
     
+    # HS2 demo: seed the bowser fuel reconciliation sample so the Fuel screen
+    # has data out of the box (39,000 L delivered vs 37,400 L accounted for;
+    # BOWSER-2 flagged at 13.75%).
+    if account_type == "hs2":
+        from datetime import date
+        from ..models import FuelDelivery, FuelUsage
+        hs2_project = db.query(Project).filter(Project.owner_id == user_id).order_by(Project.id).first()
+        if hs2_project:
+            demo_deliveries = [
+                (date(2026, 12, 1), "BOWSER-1", 10000, "INV-1001", "Speedy"),
+                (date(2026, 12, 3), "BOWSER-2", 8000, "INV-1009", "Speedy"),
+                (date(2026, 12, 5), "BOWSER-3", 15000, "INV-1015", "Sunbelt"),
+                (date(2026, 12, 12), "BOWSER-1", 6000, "INV-1042", "Speedy"),
+            ]
+            demo_usage = [
+                (date(2026, 12, 1), "BOWSER-1", "EX-01 30t excavator", 140, 55),
+                (date(2026, 12, 1), "BOWSER-1", "DUMP-04 dumper", 160, 30),
+                (date(2026, 12, 1), "BOWSER-1", "GEN-02 generator", 220, 15),
+                (date(2026, 12, 3), "BOWSER-2", "EX-02 20t excavator", 60, 60),
+                (date(2026, 12, 3), "BOWSER-2", "DUMP-07 dumper", 110, 30),
+                (date(2026, 12, 5), "BOWSER-3", "CRANE-01 crane", 300, 25),
+                (date(2026, 12, 5), "BOWSER-3", "GEN-05 generator", 400, 18),
+            ]
+            for d_on, bowser, litres, invoice, supplier in demo_deliveries:
+                db.add(FuelDelivery(project_id=hs2_project.id, delivered_on=d_on, bowser=bowser,
+                                    litres=litres, invoice_no=invoice, supplier=supplier))
+            for u_on, bowser, plant, hours, burn in demo_usage:
+                db.add(FuelUsage(project_id=hs2_project.id, used_on=u_on, bowser=bowser,
+                                 plant=plant, hours=hours, burn_rate_lph=burn))
+
     db.commit()
     print(f"Created comprehensive demo data for {account_type} account with {len(projects)} projects")
     print(f"Password reset email queued for {user.email}")
