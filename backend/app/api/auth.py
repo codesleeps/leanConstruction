@@ -5,7 +5,7 @@ Handles user authentication, registration, email verification, and password rese
 Provides secure endpoints for the complete user registration flow.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Body, Query, status
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
@@ -506,14 +506,26 @@ def send_password_reset_email(user_id: int, email: str, token: str, db: Session)
     
     # In production, send actual email
 # Demo Account Endpoints and Functions
+class DemoAccountCreate(BaseModel):
+    account_type: str
+
+
 @router.post("/demo-account/create")
 async def create_demo_account(
-    account_type: str,
     background_tasks: BackgroundTasks,
+    payload: Optional[DemoAccountCreate] = Body(default=None),
+    account_type: Optional[str] = Query(default=None),
     db: Session = Depends(get_db)
 ):
-    """Create a demo account with pre-populated construction data"""
-    
+    """Create a demo account with pre-populated construction data.
+
+    The web demo page posts {"account_type": "..."} as a JSON body; the query
+    parameter form is kept for existing callers.
+    """
+    account_type = (payload.account_type if payload else None) or account_type
+    if not account_type:
+        raise HTTPException(status_code=422, detail="account_type is required")
+
     # Validate account type
     valid_types = ["small", "medium", "enterprise", "hs2"]
     if account_type not in valid_types:
