@@ -105,6 +105,27 @@ def _fuel_block(db: Session, user, projects: List[Project]) -> str:
     return "Fuel reconciliation (delivered diesel vs plant-hours burn model):\n" + "\n".join(lines)
 
 
+def _app_block() -> str:
+    """What the app screens do - so 'what does import accept' is answered from fact."""
+    return (
+        "App screens (in-app, signed-in):\n"
+        "- /dashboard (Project Command Centre): budget vs current cost, spent to date, "
+        "modelled waste breakdown by lean waste category, platform health (AI modules), "
+        "project task progress.\n"
+        "- /dashboard/fuel (Fuel reconciliation): matches litres delivered per bowser against "
+        "plant-hours burn; default variance threshold 2%; upload two CSVs - deliveries "
+        "(date, bowser, litres, invoice, supplier) and plant usage (date, bowser, plant, hours, "
+        "burn_rate_lph); import mode replace or append.\n"
+        "- /dashboard/import (Programme import): accepts CSV or Excel (.csv, .xlsx, .xlsm), "
+        "max 5 MB and 5000 rows; columns name, start, end, progress, status, priority, hours, "
+        "notes; optional project name; replace or append existing tasks.\n"
+        "- /dashboard/integrations: Procore, Autodesk Construction Cloud (BIM 360/ACC), PlanGrid, "
+        "QuickBooks Online, Microsoft Project (need vendor API credentials to connect); "
+        "Oracle Primavera P6 (enterprise licence), Sage (partner programme), Bluebeam "
+        "(no public API).\n"
+    )
+
+
 def build_context(db: Session, user) -> str:
     """Compact, factual context block; empty string on any failure."""
     try:
@@ -114,6 +135,7 @@ def build_context(db: Session, user) -> str:
         if hs2:
             parts.append(hs2)
         parts.append(proj_text)
+        parts.append(_app_block())
         fuel = _fuel_block(db, user, projects) if projects else ""
         if fuel:
             parts.append(fuel)
