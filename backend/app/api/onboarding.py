@@ -375,11 +375,13 @@ def create_demo_data(user_id: int, account_type: str, db: Session):
         db.refresh(demo_project)
         
         # Create demo tasks
+        from ..services.demo_tasks import demo_task_titles
+        task_titles = demo_task_titles(project_config["name"], project_config["tasks"])
         for j in range(project_config["tasks"]):
             task = Task(
                 project_id=demo_project.id,
-                name=f"Task {j+1} - {project_config['name']}",
-                description=f"Demo task description for {project_config['name']}",
+                name=task_titles[j][0],
+                description=task_titles[j][1],
                 status="completed" if j < project_config["tasks"] * 0.7 else "pending",
                 priority="high" if j < 3 else "medium",
                 estimated_hours=8.0,

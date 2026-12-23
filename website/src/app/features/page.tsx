@@ -1,191 +1,178 @@
 import Link from "next/link";
-import NextImage from "next/image";
 import {
   ArrowRight,
-  Camera,
-  Brain,
-  BarChart3,
-  Zap,
-  Users,
-  Shield,
-  Workflow,
-  LineChart,
-  Bell,
-  FileText,
-  Globe,
-  Smartphone,
-  Cloud,
-  Lock,
-  RefreshCw,
   CheckCircle,
+  Clock,
+  BarChart3,
+  Brain,
+  Leaf,
+  TrendingUp,
+  Zap,
+  FileText,
+  Upload,
+  ClipboardCheck,
+  Calculator,
+  ListChecks,
+  AlertCircle,
 } from "lucide-react";
 
 const mainFeatures = [
   {
-    id: "waste-detection",
-    name: "AI-Powered Waste Detection",
+    id: "cost-model",
+    name: "Cost Overrun Model",
     description:
-      "Our computer vision technology analyzes images and video feeds from your construction sites to identify waste in real-time. From material overuse to inefficient processes, our AI spots opportunities for improvement that humans might miss.",
-    icon: Camera,
-    color: "bg-blue-500",
-    benefits: [
-      "Reduce material waste by up to 30%",
-      "Real-time alerts for waste events",
-      "Automatic categorization of waste types",
-      "Historical trend analysis",
-      "Integration with site cameras",
-    ],
-    image: "/features/waste-detection.png",
-  },
-  {
-    id: "predictive-analytics",
-    name: "Predictive Analytics",
-    description:
-      "Machine learning models trained on millions of construction data points help you forecast project outcomes before they happen. Anticipate delays, budget overruns, and resource shortages weeks in advance.",
+      "Tracks original budget, current cost range and spend to date for the project, and models the gap across the eight lean waste categories.",
     icon: Brain,
     color: "bg-purple-500",
-    benefits: [
-      "Predict delays 2-4 weeks in advance",
-      "Budget forecasting with 95% accuracy",
-      "Resource optimization recommendations",
-      "Risk scoring for project phases",
-      "What-if scenario modeling",
+    bullets: [
+      "Original budget, current cost range and spend to date side by side",
+      "Eight lean waste categories: defects, waiting, transport, inventory, motion, over-processing, over-production, unused talent",
+      "Waste allocation is an editorial model split, not an audited figure — and the app says so on the page",
     ],
-    image: "/features/predictive-analytics.png",
   },
   {
-    id: "dashboards",
-    name: "Real-Time Dashboards",
+    id: "programme",
+    name: "Programme Timeline",
     description:
-      "Monitor all your projects from a single, customizable dashboard. Get live updates on KPIs, project status, team performance, and more. Share dashboards with stakeholders for complete transparency.",
-    icon: BarChart3,
+      "A dated record of milestones and reviews with status, so slippage shows up against the original schedule rather than being discovered late.",
+    icon: Clock,
+    color: "bg-blue-500",
+    bullets: [
+      "Milestones and reviews with dates and status",
+      "Schedule variance against the original baseline",
+      "Import a programme from CSV or Excel (.csv, .xlsx, .xlsm)",
+    ],
+  },
+  {
+    id: "tasks",
+    name: "Task Register",
+    description:
+      "Open work with owner, priority, status and estimated versus actual hours, so effort can be compared with the plan.",
+    icon: ListChecks,
+    color: "bg-teal-500",
+    bullets: [
+      "Owner, priority, status, due date, estimated and actual hours",
+      "Blocker reason captured on every open task (materials, design, labour, weather, prerequisite work)",
+      "Edit a task inline or add one from the quick-add form",
+    ],
+  },
+  {
+    id: "last-planner",
+    name: "Last Planner PPC",
+    description:
+      "Weekly commitments scored as Percent Plan Complete, with the reason recorded whenever a commitment is not met.",
+    icon: ClipboardCheck,
+    color: "bg-cyan-500",
+    bullets: [
+      "PPC per week: commitments met divided by commitments made",
+      "This week's view alongside the weekly trend",
+      "Reason codes for incomplete commitments, matching the blocker reasons on tasks",
+    ],
+  },
+  {
+    id: "waste-logs",
+    name: "Waste Logs",
+    description:
+      "Site-level waste entries classified by lean waste type and rolled up into cost totals per category.",
+    icon: Leaf,
     color: "bg-green-500",
-    benefits: [
-      "Customizable widgets and layouts",
-      "Real-time data synchronization",
-      "Multi-project overview",
-      "Exportable reports",
-      "Stakeholder sharing",
+    bullets: [
+      "Each entry records date, location, waste type, quantity and cost",
+      "Category totals roll up into the cost overrun model",
+      "Quick-add form on the project page",
     ],
-    image: "/features/dashboards.png",
   },
   {
-    id: "lean-tools",
-    name: "Lean Methodology Tools",
+    id: "fuel",
+    name: "Fuel Reconciliation",
     description:
-      "Built-in tools for implementing lean construction principles. From 5S audits to Kanban boards and value stream mapping, everything you need to optimize your workflows is at your fingertips.",
+      "Matches litres delivered to each bowser against what plant hours account for, and flags unexplained draw.",
+    icon: TrendingUp,
+    color: "bg-amber-500",
+    bullets: [
+      "Deliveries per bowser against logged usage",
+      "Unreconciled draw flagged per bowser and per period",
+      "CO2e and an indicative fuel cost at the rate you enter",
+    ],
+  },
+  {
+    id: "report",
+    name: "Weekly Report Pack",
+    description:
+      "One pack per project: Last Planner PPC, open tasks with blocker reasons, waste log and fuel reconciliation — downloadable as PDF or Excel.",
+    icon: FileText,
+    color: "bg-rose-500",
+    bullets: [
+      "PDF for circulation, spreadsheet for the numbers",
+      "Built from the same data as the dashboard, so figures match",
+      "Open it from the dashboard header",
+    ],
+  },
+  {
+    id: "dashboard",
+    name: "Project Dashboard",
+    description:
+      "One live view of budget, programme, tasks and waste across your projects.",
+    icon: BarChart3,
+    color: "bg-indigo-500",
+    bullets: [
+      "Budget, programme, task and waste status on one screen",
+      "Switch between your projects from the project selector",
+      "Links straight through to each working view",
+    ],
+  },
+  {
+    id: "assistant",
+    name: "AI Project Assistant",
+    description:
+      "Ask questions in plain language and get answers grounded in the project's stored cost, programme and task data.",
     icon: Zap,
-    color: "bg-yellow-500",
-    benefits: [
-      "Digital 5S audit checklists",
-      "Kanban boards for task management",
-      "Value stream mapping tools",
-      "Continuous improvement tracking",
-      "Lean metrics and KPIs",
+    color: "bg-orange-500",
+    bullets: [
+      "Answers drawn from your project's own records, not generic advice",
+      "Understands PPC, the weekly report pack, quick-add entries and fuel CO2e and cost",
+      "Ask in the panel on the dashboard",
     ],
-    image: "/features/lean-tools.png",
-  },
-  {
-    id: "collaboration",
-    name: "Team Collaboration",
-    description:
-      "Keep your entire team aligned with shared workspaces, task management, and real-time communication. From field workers to executives, everyone stays informed and connected.",
-    icon: Users,
-    color: "bg-pink-500",
-    benefits: [
-      "Shared project workspaces",
-      "Task assignment and tracking",
-      "In-app messaging and comments",
-      "File sharing and versioning",
-      "Mobile app for field teams",
-    ],
-    image: "/features/collaboration.png",
-  },
-  {
-    id: "security",
-    name: "Enterprise Security",
-    description:
-      "Your data is protected with bank-level encryption, SSO integration, and compliance with industry standards. We take security seriously so you can focus on building.",
-    icon: Shield,
-    color: "bg-red-500",
-    benefits: [
-      "256-bit AES encryption",
-      "SSO/SAML integration",
-      "SOC 2 Type II certified",
-      "GDPR compliant",
-      "Role-based access control",
-    ],
-    image: "/features/security.png",
   },
 ];
 
-const additionalFeatures = [
+const alsoIncluded = [
   {
-    name: "Workflow Automation",
-    description:
-      "Automate repetitive tasks and approvals with customizable workflows.",
-    icon: Workflow,
+    name: "Programme import",
+    description: "Upload a CSV or Excel programme (.csv, .xlsx, .xlsm) and have the tasks and dates populated for you.",
+    icon: Upload,
   },
   {
-    name: "Advanced Reporting",
-    description:
-      "Generate detailed reports with custom metrics and visualizations.",
-    icon: LineChart,
-  },
-  {
-    name: "Smart Notifications",
-    description:
-      "Get alerted about important events via email, SMS, or push notifications.",
-    icon: Bell,
-  },
-  {
-    name: "Document Management",
-    description:
-      "Store, organize, and version control all your project documents.",
+    name: "CSV templates",
+    description: "Ready-made templates for programme, fuel deliveries and fuel usage, so the import format is never a guess.",
     icon: FileText,
   },
   {
-    name: "Multi-Language Support",
-    description: "Available in 12 languages for global construction teams.",
-    icon: Globe,
+    name: "Blocker reason codes",
+    description: "Every open task carries a reason code, which feeds the PPC view and the weekly report.",
+    icon: AlertCircle,
   },
   {
-    name: "Mobile Apps",
-    description: "Native iOS and Android apps for on-site access.",
-    icon: Smartphone,
+    name: "Quick-add forms",
+    description: "Add a task, a waste entry, a fuel delivery or a usage record without leaving the page.",
+    icon: ListChecks,
   },
   {
-    name: "Cloud Infrastructure",
-    description: "99.9% uptime SLA with global CDN for fast access anywhere.",
-    icon: Cloud,
+    name: "Fuel cost and CO2e",
+    description: "Enter your own diesel rate and the app converts litres to cost and to CO2e.",
+    icon: Calculator,
   },
   {
-    name: "API Access",
-    description: "RESTful API for custom integrations and data access.",
-    icon: Lock,
+    name: "Print-ready report pack",
+    description: "PDF for the site meeting, Excel for the finance file — one click each from the dashboard.",
+    icon: FileText,
   },
-  {
-    name: "Data Sync",
-    description: "Real-time sync across all devices and team members.",
-    icon: RefreshCw,
-  },
-];
-
-const integrations = [
-  "/integrated_tools_logo/procore.webp",
-  "/integrated_tools_logo/autodesk.webp",
-  "/integrated_tools_logo/microsoft-project.webp",
-  "/integrated_tools_logo/Primavera-P6.webp",
-  "/integrated_tools_logo/Bluebeam.webp",
-  "/integrated_tools_logo/plangrid-logo.webp",
-  "/integrated_tools_logo/sage.webp",
-  "/integrated_tools_logo/intuit-quickbooks.webp",
 ];
 
 export default function FeaturesPage() {
   return (
     <div className="overflow-x-hidden">
-      {/* Hero Section */}
+      {/* Hero */}
       <section className="relative pt-32 pb-20 gradient-bg overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div
@@ -199,25 +186,21 @@ export default function FeaturesPage() {
         <div className="container-custom relative z-10">
           <div className="text-center max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-white">
-              Powerful Features for{" "}
+              Features that are{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-green-300">
-                Modern Construction
+                built and live
               </span>
             </h1>
             <p className="mt-6 text-lg md:text-xl text-white/80">
-              Everything you need to manage construction projects efficiently,
-              reduce waste, and deliver on time and under budget.
+              Everything listed on this page is in the product today and can be
+              tried on the live demo. Roadmap items are on their own section at
+              the bottom, labelled as such.
             </p>
           </div>
         </div>
 
-        {/* Wave Divider */}
         <div className="absolute bottom-0 left-0 right-0">
-          <svg
-            viewBox="0 0 1440 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 85C1200 90 1320 90 1380 90L1440 90V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
               fill="#F9FAFB"
@@ -226,93 +209,61 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* Main Features */}
+      {/* Main features */}
       <section className="section-padding bg-gray-50">
         <div className="container-custom">
-          {mainFeatures.map((feature, index) => (
-            <div
-              key={feature.id}
-              id={feature.id}
-              className={`flex flex-col ${index % 2 === 0 ? "lg:flex-row" : "lg:flex-row-reverse"
-                } gap-12 items-center ${index > 0 ? "mt-24" : ""
-                } max-w-7xl mx-auto`}
-            >
-              {/* Content */}
-              <div className="flex-1">
+          <div className="grid md:grid-cols-2 gap-8 max-w-7xl mx-auto">
+            {mainFeatures.map((feature) => (
+              <div
+                key={feature.id}
+                id={feature.id}
+                className="bg-white rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow"
+              >
                 <div
                   className={`w-14 h-14 rounded-2xl ${feature.color} flex items-center justify-center mb-6`}
                 >
                   <feature.icon className="w-7 h-7 text-white" />
                 </div>
-                <h2 className="text-3xl md:text-4xl font-heading font-bold text-gray-900">
+                <h2 className="text-2xl font-heading font-bold text-gray-900">
                   {feature.name}
                 </h2>
-                <p className="mt-4 text-lg text-gray-600">
-                  {feature.description}
-                </p>
-                <ul className="mt-8 space-y-4">
-                  {feature.benefits.map((benefit) => (
-                    <li key={benefit} className="flex items-start gap-3">
-                      <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700">{benefit}</span>
+                <p className="mt-3 text-gray-600">{feature.description}</p>
+                <ul className="mt-6 space-y-3">
+                  {feature.bullets.map((bullet) => (
+                    <li key={bullet} className="flex items-start gap-3">
+                      <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                      <span className="text-sm text-gray-700">{bullet}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-
-              {/* Feature Image */}
-              <div className="flex-1">
-                <div className="relative">
-                  <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl shadow-xl overflow-hidden">
-                    <NextImage
-                      src={feature.image}
-                      alt={feature.name}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                  </div>
-                  {/* Decorative elements */}
-                  <div
-                    className={`absolute -z-10 -top-4 -right-4 w-full h-full rounded-2xl ${feature.color} opacity-10`}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Additional Features Grid */}
+      {/* Also included */}
       <section className="section-padding bg-white">
         <div className="container-custom">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl md:text-4xl font-heading font-bold text-gray-900">
-              And so much <span className="gradient-text">more</span>
+              Also{" "}
+              <span className="gradient-text">included</span>
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Discover all the tools and features that make Lean AI Construction
-              the most comprehensive platform for modern construction
-              management.
+              The smaller pieces that make the working views usable day to day.
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {additionalFeatures.map((feature) => (
-              <div
-                key={feature.name}
-                className="flex gap-4 p-6 rounded-xl hover:bg-gray-50 transition-colors"
-              >
+            {alsoIncluded.map((feature) => (
+              <div key={feature.name} className="flex gap-4 p-6 rounded-xl hover:bg-gray-50 transition-colors">
                 <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
                   <feature.icon className="w-6 h-6 text-primary-600" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-semibold text-gray-900">
-                    {feature.name}
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-600">
-                    {feature.description}
-                  </p>
+                  <h3 className="font-heading font-semibold text-gray-900">{feature.name}</h3>
+                  <p className="mt-1 text-sm text-gray-600">{feature.description}</p>
                 </div>
               </div>
             ))}
@@ -320,133 +271,54 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* Integrations Section */}
-      <section id="integrations" className="section-padding bg-gray-50">
-        <div className="container-custom">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+      {/* Honest roadmap */}
+      <section id="roadmap" className="section-padding bg-gray-50">
+        <div className="container-custom max-w-4xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-12">
             <h2 className="text-3xl md:text-4xl font-heading font-bold text-gray-900">
-              Integrates with your{" "}
-              <span className="gradient-text">favorite tools</span>
+              Planned, <span className="gradient-text">not built yet</span>
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Connect Lean AI Construction with the tools you already use. Our
-              platform integrates seamlessly with industry-leading software.
+              We would rather you hear it from us than find out on the demo.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {integrations.map((logo) => (
-              <div
-                key={logo}
-                className="flex items-center justify-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="w-full h-32 flex items-center justify-center">
-                  <img
-                    src={logo}
-                    alt="Integration logo"
-                    className="object-contain"
-                    style={{ width: '100%', height: '100%', maxWidth: '200px', maxHeight: '80px' }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <p className="text-gray-600 mb-4">
-              Don't see your tool? We're always adding new integrations.
-            </p>
-            <Link
-              href="/contact"
-              className="text-primary-600 font-semibold hover:text-primary-700"
-            >
-              Request an integration →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* API Section */}
-      <section id="api" className="section-padding bg-gray-900">
-        <div className="container-custom">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-heading font-bold text-white">
-                Build custom solutions with our{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-green-300">
-                  powerful API
-                </span>
-              </h2>
-              <p className="mt-4 text-lg text-gray-400">
-                Our RESTful API gives you full access to your data and platform
-                capabilities. Build custom integrations, automate workflows, and
-                extend functionality to meet your unique needs.
+          <div className="space-y-6">
+            <div className="bg-white rounded-2xl p-6 shadow-sm">
+              <h3 className="font-heading font-semibold text-gray-900 text-lg">
+                Integrations with other construction software
+              </h3>
+              <p className="mt-2 text-gray-600">
+                Connectors to Procore, Autodesk Construction Cloud, PlanGrid,
+                QuickBooks and Microsoft Project are a planned path, not live
+                today. Primavera P6, Sage and Bluebeam would need your own
+                licence to connect. Inside the app the integrations page shows
+                each connector as &ldquo;coming soon&rdquo;.
               </p>
-              <ul className="mt-8 space-y-4">
-                {[
-                  "RESTful API with comprehensive documentation",
-                  "Webhooks for real-time event notifications",
-                  "OAuth 2.0 authentication",
-                  "Rate limiting and usage analytics",
-                  "Sandbox environment for testing",
-                ].map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-3 text-gray-300"
-                  >
-                    <CheckCircle className="w-5 h-5 text-green-400" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8">
-                <Link href="/docs" className="btn-primary">
-                  View API Documentation
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </div>
             </div>
-
-            {/* Code Preview */}
-            <div className="bg-gray-800 rounded-2xl p-6 font-mono text-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                <div className="w-3 h-3 rounded-full bg-green-500" />
-              </div>
-              <pre className="text-gray-300 overflow-x-auto">
-                {`// Get project analytics
-const response = await fetch(
-  'https://api.leanaiconstruction.com/v1/projects/123/analytics',
-  {
-    headers: {
-      'Authorization': 'Bearer YOUR_API_KEY',
-      'Content-Type': 'application/json'
-    }
-  }
-);
-
-const data = await response.json();
-console.log(data);
-
-// Response
-{
-  "project_id": "123",
-  "waste_reduction": "32%",
-  "cost_savings": "$2.4M",
-  "schedule_variance": "-3 days",
-  "predictions": {
-    "completion_date": "2024-06-15",
-    "confidence": 0.94
-  }
-}`}
-              </pre>
+            <div className="bg-white rounded-2xl p-6 shadow-sm">
+              <h3 className="font-heading font-semibold text-gray-900 text-lg">
+                Mobile apps
+              </h3>
+              <p className="mt-2 text-gray-600">
+                There is no native iOS or Android app. The web app works in a
+                phone browser, which is enough for the quick-add forms and the
+                weekly tasks, and nothing more is claimed.
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl p-6 shadow-sm">
+              <h3 className="font-heading font-semibold text-gray-900 text-lg">
+                Multi-language support
+              </h3>
+              <p className="mt-2 text-gray-600">
+                The interface is English only.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
+      {/* CTA */}
       <section className="section-padding bg-white">
         <div className="container-custom">
           <div className="relative overflow-hidden rounded-3xl gradient-bg p-12 md:p-20">
@@ -461,11 +333,11 @@ console.log(data);
 
             <div className="relative z-10 text-center max-w-3xl mx-auto">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-white">
-                Ready to see these features in action?
+                See it on the live demo
               </h2>
               <p className="mt-6 text-lg md:text-xl text-white/80">
-                Start your free trial today and experience the power of
-                AI-driven construction management.
+                Load the HS2 Phase 1 reference project and try every feature on
+                this page against real published programme figures.
               </p>
               <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
                 <Link

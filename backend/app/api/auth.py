@@ -854,6 +854,8 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
         db.refresh(demo_project)
         
         # Create demo tasks with realistic statuses
+        from ..services.demo_tasks import demo_task_titles
+        task_titles = demo_task_titles(project_config["name"], project_config["tasks"])
         for j in range(project_config["tasks"]):
             task_statuses = ["pending", "in_progress", "completed"]
             task_priorities = ["low", "medium", "high"]
@@ -879,8 +881,8 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
 
             task = Task(
                 project_id=demo_project.id,
-                name=f"Task {j+1} - {project_config['name']}",
-                description=f"Demo task {j+1} for {project_config['name']}",
+                name=task_titles[j][0],
+                description=task_titles[j][1],
                 status=task_statuses[status_index],
                 priority=task_priorities[j % 3],
                 estimated_hours=8.0 + (j * 0.5),
