@@ -23,7 +23,7 @@ import csv
 import io
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -34,6 +34,9 @@ MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_ROWS = 20000
 ALLOWED_EXTENSIONS = {".csv"}
 DEFAULT_THRESHOLD_PCT = 2.0
+# UK DESNZ/BEIS greenhouse gas conversion factor for diesel (gas oil), Scope 1:
+# kg CO2e per litre burned. Used to convert delivered/accounted litres to carbon.
+DIESEL_CO2E_KG_PER_LITRE = 2.686
 
 DATE_FORMATS = (
     "%Y-%m-%d",
@@ -348,13 +351,29 @@ def reconcile(
     from_date: Optional[date] = None,
     to_date: Optional[date] = None,
     threshold_pct: float = DEFAULT_THRESHOLD_PCT,
+    price_per_litre: Optional[float] = None,
 ) -> dict:
-    """Per-bowser fuel reconciliation for a project over an optional date window."""
+    """Per-bowser fuel reconciliation for a project over an optional date window.
+
+    Adds CO2e (delivered litres x DIESEL_CO2E_KG_PER_LITRE, UK DESNZ factor) and,
+    when a diesel price is supplied, an indicative cost = delivered litres x price.
+    Also returns a per-week trend of delivered vs accounted litres.
+    """
     project = _get_project(db, user, project_id)
     if from_date and to_date and from_date > to_date:
         raise FuelImportError("from_date must be on or before to_date")
     if threshold_pct < 0:
         raise FuelImportError("threshold_pct cannot be negative")
+    if price_per_litre is not None and price_per_litre < 0:
+        raise FuelImportError("price_per_litre cannot be negative")
+
+    weekly: Dict[date, dict] = {}
+
+    def week_bucket(d: date) -> dict:
+        ws = d - timedelta(days=d.weekday())
+        if ws not in weekly:
+            weekly[ws] = {"delivered_litres": 0.0, "accounted_litres": 0.0}
+        return weekly[ws]
 
     dq = db.query(FuelDelivery).filter(FuelDelivery.project_id == project.id)
     uq = db.query(FuelUsage).filter(FuelUsage.project_id == project.id)
@@ -387,6 +406,7 @@ def reconcile(
     for d in deliveries:
         b = bucket(d.bowser)
         b["delivered_litres"] += float(d.litres or 0)
+        week_bucket(d.delivered_on)["delivered_litres"] += float(d.litres or 0)
         b["deliveries"] += 1
         if b["first_date"] is None or d.delivered_on < b["first_date"]:
             b["first_date"] = d.delivered_on
@@ -396,6 +416,9 @@ def reconcile(
     for u in usages:
         b = bucket(u.bowser)
         b["accounted_litres"] += float(u.hours or 0) * float(u.burn_rate_lph or 0)
+        week_bucket(u.used_on)["accounted_litres"] += float(u.hours or 0) * float(
+            u.burn_rate_lph or 0
+        )
         b["usage_rows"] += 1
         b["plants"].add(u.plant)
         if b["first_date"] is None or u.used_on < b["first_date"]:
@@ -442,12 +465,40 @@ def reconcile(
                 "last_date": b["last_date"].isoformat() if b["last_date"] else None,
                 "status": status,
                 "flagged": is_flagged,
+                "co2e_kg": round(delivered * DIESEL_CO2E_KG_PER_LITRE, 1),
+                "estimated_cost_gbp": (
+                    round(delivered * price_per_litre, 2)
+                    if price_per_litre is not None
+                    else None
+                ),
             }
         )
 
     td = round(total_delivered, 1)
     ta = round(total_accounted, 1)
     tu = round(td - ta, 1)
+
+    weekly_rows = []
+    for ws in sorted(weekly):
+        w = weekly[ws]
+        wd = round(w["delivered_litres"], 1)
+        wa = round(w["accounted_litres"], 1)
+        weekly_rows.append(
+            {
+                "week_start": ws.isoformat(),
+                "week_end": (ws + timedelta(days=6)).isoformat(),
+                "delivered_litres": wd,
+                "accounted_litres": wa,
+                "unaccounted_litres": round(wd - wa, 1),
+                "co2e_kg": round(wd * DIESEL_CO2E_KG_PER_LITRE, 1),
+                "estimated_cost_gbp": (
+                    round(wd * price_per_litre, 2)
+                    if price_per_litre is not None
+                    else None
+                ),
+            }
+        )
+
     return {
         "project_id": project.id,
         "project_name": project.name,
@@ -461,6 +512,106 @@ def reconcile(
             "unaccounted_pct": _pct(tu, td) if td > 0 else None,
             "flagged_bowsers": flagged,
             "bowsers": len(rows),
+            "co2e_kg": round(td * DIESEL_CO2E_KG_PER_LITRE, 1),
+            "co2e_tonnes": round(td * DIESEL_CO2E_KG_PER_LITRE / 1000.0, 3),
+            "estimated_cost_gbp": (
+                round(td * price_per_litre, 2) if price_per_litre is not None else None
+            ),
         },
+        "co2e_factor_kg_per_litre": DIESEL_CO2E_KG_PER_LITRE,
+        "price_per_litre": price_per_litre,
         "bowsers": rows,
+        "weekly": weekly_rows,
+    }
+
+
+def add_delivery(
+    db: Session,
+    *,
+    user,
+    project_id: int,
+    delivered_on: date,
+    bowser: str,
+    litres: float,
+    invoice_no: Optional[str] = None,
+    supplier: Optional[str] = None,
+) -> dict:
+    """Quick-add a single bowser delivery (phone-friendly manual entry)."""
+    project = _get_project(db, user, project_id)
+    bowser = (bowser or "").strip()
+    if not bowser:
+        raise FuelImportError("Bowser name is required")
+    if delivered_on is None:
+        raise FuelImportError("Delivery date is required")
+    if litres is None or float(litres) <= 0:
+        raise FuelImportError("Litres must be greater than zero")
+    row = FuelDelivery(
+        project_id=project.id,
+        delivered_on=delivered_on,
+        bowser=bowser,
+        litres=round(float(litres), 2),
+        invoice_no=(invoice_no or "").strip() or None,
+        supplier=(supplier or "").strip() or None,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {
+        "id": row.id,
+        "project_id": project.id,
+        "project_name": project.name,
+        "kind": "delivery",
+        "delivered_on": row.delivered_on.isoformat(),
+        "bowser": row.bowser,
+        "litres": row.litres,
+    }
+
+
+def add_usage(
+    db: Session,
+    *,
+    user,
+    project_id: int,
+    used_on: date,
+    bowser: str,
+    plant: str,
+    hours: float,
+    burn_rate_lph: float,
+) -> dict:
+    """Quick-add a single plant-hour usage entry (phone-friendly manual entry)."""
+    project = _get_project(db, user, project_id)
+    bowser = (bowser or "").strip()
+    plant = (plant or "").strip()
+    if not bowser:
+        raise FuelImportError("Bowser name is required")
+    if not plant:
+        raise FuelImportError("Plant name is required")
+    if used_on is None:
+        raise FuelImportError("Usage date is required")
+    if hours is None or float(hours) <= 0:
+        raise FuelImportError("Hours must be greater than zero")
+    if burn_rate_lph is None or float(burn_rate_lph) <= 0:
+        raise FuelImportError("Burn rate (L/h) must be greater than zero")
+    row = FuelUsage(
+        project_id=project.id,
+        used_on=used_on,
+        bowser=bowser,
+        plant=plant,
+        hours=round(float(hours), 2),
+        burn_rate_lph=round(float(burn_rate_lph), 2),
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {
+        "id": row.id,
+        "project_id": project.id,
+        "project_name": project.name,
+        "kind": "usage",
+        "used_on": row.used_on.isoformat(),
+        "bowser": row.bowser,
+        "plant": row.plant,
+        "hours": row.hours,
+        "burn_rate_lph": row.burn_rate_lph,
+        "litres_accounted": round(row.hours * row.burn_rate_lph, 1),
     }

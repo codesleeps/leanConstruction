@@ -865,6 +865,18 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
             elif j < project_config["tasks"] * project_config["completion_rate"] * 0.7:
                 status_index = 1  # in_progress
             
+            # Programme dates spread across the last 8 weeks so Last Planner
+            # (weekly PPC + reasons for non-completion) has data out of the box.
+            demo_reasons = [
+                "Prerequisite work not complete",
+                "Materials not delivered",
+                "Design / information late",
+                "Labour shortfall",
+                "Weather",
+            ]
+            task_end = datetime.utcnow().date() - timedelta(days=j % 56)
+            task_start = task_end - timedelta(days=5)
+
             task = Task(
                 project_id=demo_project.id,
                 name=f"Task {j+1} - {project_config['name']}",
@@ -873,6 +885,10 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
                 priority=task_priorities[j % 3],
                 estimated_hours=8.0 + (j * 0.5),
                 actual_hours=7.5 + (j * 0.4) if status_index == 2 else None,
+                start_date=task_start,
+                end_date=task_end,
+                progress=100.0 if status_index == 2 else (50.0 if status_index == 1 else 0.0),
+                blocker_reason=None if status_index == 2 else demo_reasons[j % len(demo_reasons)],
                 assigned_to=user_id
             )
             db.add(task)

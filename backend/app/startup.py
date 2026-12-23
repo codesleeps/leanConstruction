@@ -11,6 +11,7 @@ TASK_EXTRA_COLUMNS = {
     "start_date": "DATE",
     "end_date": "DATE",
     "progress": "FLOAT",
+    "blocker_reason": "VARCHAR(120)",
 }
 
 

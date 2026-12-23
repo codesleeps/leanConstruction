@@ -86,6 +86,18 @@ app.include_router(imports_router, prefix="/api/v1")
 from .api.fuel import router as fuel_router
 app.include_router(fuel_router, prefix="/api/v1")
 
+# Last Planner metrics (weekly PPC + reasons for non-completion)
+from .api.last_planner import router as last_planner_router
+app.include_router(last_planner_router, prefix="/api/v1")
+
+# Quick waste-log capture
+from .api.waste import router as waste_router
+app.include_router(waste_router, prefix="/api/v1")
+
+# Weekly site report pack (JSON / PDF / Excel)
+from .api.reports import router as reports_router
+app.include_router(reports_router, prefix="/api/v1")
+
 # Include integration connector routes (OAuth connect flow + sync)
 from .api.integrations import router as integrations_router
 app.include_router(integrations_router, prefix="/api/v1")

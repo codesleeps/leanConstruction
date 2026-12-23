@@ -185,7 +185,7 @@ export default function Dashboard() {
               Lean AI Construction
             </span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="hidden sm:block text-right">
               <p className="text-sm font-semibold text-gray-900">
                 {user?.full_name || "Signed in"}
@@ -211,6 +211,18 @@ export default function Dashboard() {
               className="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700 border border-primary-200 rounded-lg px-3 py-2"
             >
               Fuel
+            </Link>
+            <Link
+              href="/dashboard/last-planner"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700 border border-primary-200 rounded-lg px-3 py-2"
+            >
+              Last Planner
+            </Link>
+            <Link
+              href="/dashboard/report"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700 border border-primary-200 rounded-lg px-3 py-2"
+            >
+              Report
             </Link>
             <button
               onClick={logout}

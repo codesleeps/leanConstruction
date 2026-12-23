@@ -67,6 +67,8 @@ class Task(Base):
     start_date = Column(Date, nullable=True)
     end_date = Column(Date, nullable=True)
     progress = Column(Float, nullable=True)  # 0-100
+    # Last Planner: why a task committed for the week was not completed
+    blocker_reason = Column(String(120), nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

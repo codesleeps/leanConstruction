@@ -41,6 +41,18 @@ const features = [
     color: "bg-green-500",
   },
   {
+    name: "Fuel Reconciliation",
+    description: "Matches litres delivered to each bowser against what plant hours account for, flags unexplained draw, and shows CO2e and an indicative fuel cost at the rate you enter.",
+    icon: TrendingUp,
+    color: "bg-amber-500",
+  },
+  {
+    name: "Weekly Report Pack",
+    description: "Last Planner PPC, open tasks with blocker reasons, waste log and fuel reconciliation in one pack you can download as PDF or Excel.",
+    icon: CheckCircle,
+    color: "bg-rose-500",
+  },
+  {
     name: "Project Dashboard",
     description: "One live view of budget, programme, tasks and waste, plus the health of every analysis module.",
     icon: BarChart3,

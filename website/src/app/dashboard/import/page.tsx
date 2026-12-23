@@ -151,6 +151,17 @@ export default function ImportPage() {
             Import your own programme file (CSV or Excel). Tasks are created from
             the rows in your file — nothing is synced from a third-party vendor.
           </p>
+          <p className="text-sm text-gray-600 mt-2">
+            Need the column layout?{" "}
+            <a
+              href="/templates/programme.csv"
+              download
+              className="text-primary-700 underline"
+            >
+              Download the programme CSV template
+            </a>
+            .
+          </p>
         </div>
 
         {error && (
