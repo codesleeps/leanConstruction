@@ -206,6 +206,12 @@ export default function Dashboard() {
             >
               Import
             </Link>
+            <Link
+              href="/dashboard/fuel"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700 border border-primary-200 rounded-lg px-3 py-2"
+            >
+              Fuel
+            </Link>
             <button
               onClick={logout}
               className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-gray-900 border border-gray-300 rounded-lg px-3 py-2"

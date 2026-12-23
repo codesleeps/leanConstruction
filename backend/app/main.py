@@ -82,6 +82,10 @@ app.include_router(analytics_router, prefix="/api/v1")
 from .api.imports import router as imports_router
 app.include_router(imports_router, prefix="/api/v1")
 
+# Include fuel reconciliation routes (bowser deliveries vs plant hours)
+from .api.fuel import router as fuel_router
+app.include_router(fuel_router, prefix="/api/v1")
+
 # Include integration connector routes (OAuth connect flow + sync)
 from .api.integrations import router as integrations_router
 app.include_router(integrations_router, prefix="/api/v1")

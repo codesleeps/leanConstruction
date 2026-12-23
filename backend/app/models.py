@@ -213,3 +213,31 @@ class IntegrationConnection(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     last_synced_at = Column(DateTime, nullable=True)
+
+
+class FuelDelivery(Base):
+    """One fuel delivery into a site bowser/tank (from the user's own delivery log)."""
+    __tablename__ = "fuel_deliveries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), index=True, nullable=False)
+    delivered_on = Column(Date, nullable=False)
+    bowser = Column(String, nullable=False)
+    litres = Column(Float, nullable=False)
+    invoice_no = Column(String, nullable=True)
+    supplier = Column(String, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class FuelUsage(Base):
+    """Plant fuel accounted for on a day: engine hours x burn rate (L/h)."""
+    __tablename__ = "fuel_usage"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), index=True, nullable=False)
+    used_on = Column(Date, nullable=False)
+    bowser = Column(String, nullable=False)
+    plant = Column(String, nullable=False)
+    hours = Column(Float, nullable=False)
+    burn_rate_lph = Column(Float, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
