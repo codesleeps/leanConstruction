@@ -55,10 +55,10 @@ const features = [
 ];
 
 const stats = [
-  { value: "£36.0bn", label: "Original 2012 budget", icon: DollarSign },
-  { value: "£87.7–102.7bn", label: "Current cost estimate", icon: TrendingUp },
-  { value: "£44.2bn", label: "Spent to date", icon: Leaf },
-  { value: "37.1%", label: "Cost attributed to waste", icon: Clock },
+  { value: "£32.7bn", label: "2012 cost estimate", icon: DollarSign },
+  { value: "£87.7–102.7bn", label: "Cost to complete (May 2026)", icon: TrendingUp },
+  { value: "£47.7bn", label: "Spent to date (DfT, Dec 2026)", icon: Leaf },
+  { value: "£500m", label: "Disallowable costs found (NAO)", icon: Clock },
 ];
 
 const dataSources = [
@@ -153,14 +153,14 @@ export default function HomePage() {
                     {/* Project snapshot */}
                     <div className="grid grid-cols-3 gap-3">
                       <div className="bg-white/5 rounded-lg p-3">
-                        <div className="text-green-400 text-xs mb-1">Original budget</div>
-                        <div className="text-white text-lg font-bold">£36.0bn</div>
-                        <div className="mt-2 text-white/50 text-[10px]">HS2 Phase 1, 2012</div>
+                        <div className="text-green-400 text-xs mb-1">Original estimate</div>
+                        <div className="text-white text-lg font-bold">£32.7bn</div>
+                        <div className="mt-2 text-white/50 text-[10px]">DfT, 2012</div>
                       </div>
                       <div className="bg-white/5 rounded-lg p-3">
                         <div className="text-blue-400 text-xs mb-1">Spent to date</div>
-                        <div className="text-white text-lg font-bold">£44.2bn</div>
-                        <div className="mt-2 text-white/50 text-[10px]">Published figures</div>
+                        <div className="text-white text-lg font-bold">£47.7bn</div>
+                        <div className="mt-2 text-white/50 text-[10px]">DfT, Dec 2026</div>
                       </div>
                       <div className="bg-white/5 rounded-lg p-3">
                         <div className="text-purple-400 text-xs mb-1">Current estimate</div>

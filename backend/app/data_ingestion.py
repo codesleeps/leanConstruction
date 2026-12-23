@@ -28,7 +28,7 @@ class HS2ProjectSnapshot:
     original_budget_full_network: float = 36_000_000_000  # £30.9-36B original full Y-network
     current_cost_low: float = 87_700_000_000  # £87.7B (May 2026, 2025 prices)
     current_cost_high: float = 102_700_000_000  # £102.7B (May 2026, 2025 prices)
-    spent_to_date: float = 44_200_000_000  # £44.2B spent up to March 2026
+    spent_to_date: float = 47_700_000_000  # £47.7B programme spend to date (DfT HS2 6-monthly report, Dec 2026); £50.4B incl. cancelled Phase 2
     
     # Timeline
     original_completion_target: str = "2026"  # Phase 1 original target
