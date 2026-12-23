@@ -28,7 +28,12 @@ class EmailService:
             'port': int(os.getenv('SMTP_PORT', 587)),
             'user': os.getenv('SMTP_USER'),
             'password': os.getenv('SMTP_PASSWORD'),
-            'use_tls': os.getenv('SMTP_USE_TLS', 'true').lower() == 'true'
+            'use_tls': os.getenv('SMTP_USE_TLS', 'true').lower() == 'true',
+            # Implicit TLS (port 465). Default on when the port is 465.
+            'use_ssl': os.getenv(
+                'SMTP_USE_SSL',
+                'true' if os.getenv('SMTP_PORT', '587') == '465' else 'false'
+            ).lower() == 'true'
         }
         
         self.sendgrid_config = {
@@ -123,10 +128,13 @@ class EmailService:
                 # Implementation for attachments
                 pass
         
-        # Send email
-        server = smtplib.SMTP(self.smtp_config['host'], self.smtp_config['port'])
+        # Send email — implicit TLS (465) or STARTTLS (587)
+        if self.smtp_config.get('use_ssl'):
+            server = smtplib.SMTP_SSL(self.smtp_config['host'], self.smtp_config['port'], timeout=30)
+        else:
+            server = smtplib.SMTP(self.smtp_config['host'], self.smtp_config['port'], timeout=30)
         try:
-            if self.smtp_config['use_tls']:
+            if not self.smtp_config.get('use_ssl') and self.smtp_config['use_tls']:
                 server.starttls()
             server.login(self.smtp_config['user'], self.smtp_config['password'])
             server.send_message(msg)
