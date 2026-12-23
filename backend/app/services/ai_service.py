@@ -272,17 +272,28 @@ If the user asks about topics outside construction, politely redirect them to co
     # ============================================================
 
     async def generate_response(
-        self, user_message: str, conversation_history: Optional[List[Dict[str, str]]] = None
+        self,
+        user_message: str,
+        conversation_history: Optional[List[Dict[str, str]]] = None,
+        system_context: Optional[str] = None,
     ) -> str:
         """Generate AI response using Gemini. Falls back to rule-based if unavailable."""
+        sys_prompt = self.get_construction_system_prompt()
+        if system_context:
+            sys_prompt = sys_prompt + "\n\n" + system_context
         result = await self._call_gemini(
             prompt=user_message,
-            system_prompt=self.get_construction_system_prompt(),
-            temperature=0.7,
+            system_prompt=sys_prompt,
+            temperature=0.4,
             max_output_tokens=1024,
         )
         if result:
             return result
+        if system_context:
+            return (
+                "The AI model is not reachable right now, so I can only read the raw figures. "
+                "Ask again in a moment, or open the dashboard for the current numbers."
+            )
         return self.get_rule_based_response(user_message)
 
     # ============================================================

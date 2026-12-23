@@ -16,6 +16,7 @@ from ..auth import get_current_active_user, SECRET_KEY, ALGORITHM
 from ..database import get_db
 from ..models import User, ChatConversation, ChatMessage
 from ..services.ai_service import ai_service
+from ..services.chat_context import build_context
 
 # Create router
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -203,11 +204,13 @@ async def send_message(
                 for msg in previous_messages[-10:]  # Last 10 messages for context
             ]
         
-        # Generate AI-enhanced bot response
+        # Generate AI-enhanced bot response, grounded in the user's own data
         try:
+            system_context = build_context(db, current_user)
             bot_response_content = await ai_service.generate_response(
                 message_data.content,
-                conversation_history
+                conversation_history,
+                system_context=system_context or None,
             )
         except Exception as e:
             print(f"AI service error: {e}")
