@@ -53,7 +53,7 @@ const DemoPage = () => {
         'Basic waste tracking',
         'Project management',
         'Simple analytics',
-        'Team collaboration (up to 5 users)'
+        'Team collaboration'
       ],
       sampleProjects: [
         'Residential Home Build - $250K',
@@ -69,11 +69,10 @@ const DemoPage = () => {
       projectCount: '10-50 projects',
       color: 'green',
       features: [
-        'Advanced waste detection',
+        'Waste logs across eight lean categories',
         'Team collaboration',
         'Detailed reporting',
-        'AI-powered insights',
-        'Mobile app access'
+        'AI project assistant'
       ],
       sampleProjects: [
         'Commercial Building Phase 1 - $1.2M',
@@ -90,12 +89,11 @@ const DemoPage = () => {
       projectCount: '50+ projects',
       color: 'purple',
       features: [
-        'AI-powered predictions',
-        'Custom integrations',
-        'White-label options',
-        'Advanced analytics',
-        'Priority support',
-        'Custom reporting'
+        'AI project assistant',
+        'Multi-project dashboard',
+        'Cost overrun model',
+        'Weekly report pack',
+        'Programme import (CSV / Excel)'
       ],
       sampleProjects: [
         'Hospital Complex Construction - $15M',

@@ -672,36 +672,26 @@ def get_demo_features(account_type: str) -> list:
             "Timeline tracking"
         ],
         "medium": [
-            "Advanced waste detection",
+            "Waste logs across eight lean categories",
             "Team collaboration",
-            "Detailed reporting", 
-            "Resource optimization",
-            "Predictive analytics"
+            "Detailed reporting",
+            "Fuel reconciliation",
+            "Weekly report pack"
         ],
         "hs2": [
             "Real HS2 Phase 1 data",
             "£32.5B modelled waste allocation (editorial, not audited)",
             "NAO-verified cost overruns",
             "8 waste categories tracked",
-            "Live project timeline",
+            "Programme milestones with dates and status",
             "£36B→£102B cost growth"
         ],
-        "hs2": [
-            {
-                "name": "HS2 Phase 1 — London to Birmingham",
-                "description": "134-mile high-speed railway. Original budget £36B, now £87-102B. £32.5B modelled waste allocation across eight lean categories (editorial estimate, not an audited figure).",
-                "budget": 87700000000,
-                "tasks": 320,
-                "waste_logs": 10,
-                "completion_rate": 0.45
-            }
-        ],
         "enterprise": [
-            "AI-powered predictions",
-            "Custom integrations",
-            "White-label options",
-            "Advanced analytics",
-            "Multi-project oversight"
+            "AI project assistant",
+            "Multi-project dashboard",
+            "Cost overrun model",
+            "Weekly report pack",
+            "Programme import (CSV / Excel)"
         ]
     }
     return features_map.get(account_type, [])
@@ -773,14 +763,6 @@ def create_comprehensive_demo_data(user_id: int, account_type: str, db: Session)
                 "waste_logs": 20,
                 "completion_rate": 0.55
             }
-        ],
-        "hs2": [
-            "Real HS2 Phase 1 data",
-            "£32.5B modelled waste allocation (editorial, not audited)",
-            "NAO-verified cost overruns",
-            "8 waste categories tracked",
-            "Live project timeline",
-            "£36B→£102B cost growth"
         ],
         "hs2": [
             {
